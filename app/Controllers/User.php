@@ -21,12 +21,13 @@ class User extends BaseController
                                                 'message' => 'Google code missing'
                                                 ]);
                         }
-                        $token = $userModel->googleClient->fetchAccessTokenWithAuthCode($code);
+                        $googleClient = $userModel->googleClient;
+                        $token = $googleClient->fetchAccessTokenWithAuthCode($code);
                         if (!isset($token['error'])) {
-                                $userModel->googleClient->setAccessToken($token['access_token']);
+                                $googleClient->setAccessToken($token['access_token']);
                                 session()->set("AccessToken", $token['access_token']);
 
-                                $googleService = new \Google_Service_Oauth2($this->googleClient);
+                                $googleService = new \Google_Service_Oauth2($googleClient);
                                 $data = $googleService->userinfo->get();
                                 $currentDateTime = date("Y-m-d H:i:s");
                                 //DEBUG

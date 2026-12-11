@@ -10,9 +10,9 @@ class UserModel extends Model
         protected $primaryKey = 'id';
         protected $allowedFields = ['oauth_id', 'name', 'email', 'img', 'created_at', 'updated_at'];
 
-        private $googleClient = null;
-        private $loginURL = null;
-        private $authMethod = null;
+        protected $googleClient = null;
+        protected $loginURL = null;
+        protected $authMethod = null;
 
         function __construct(?ConnectionInterface $db = null, ?ValidationInterface $validation = null) {
             parent::__construct($db, $validation);
@@ -21,12 +21,10 @@ class UserModel extends Model
             $myConfig = config('Gwordle');
             $this->authMethod = $myConfig->auth_method;
             if ($this->authMethod === 'google') {  
-//                require_once APPPATH. "Libraries/vendor/autoload.php";
                 $this->googleClient = new \Google_Client();
                 $this->googleClient->setClientId($myConfig->google_clientID);
                 $this->googleClient->setClientSecret($myConfig->google_clientSecret);
                 $this->googleClient->setRedirectUri(base_url('user/login'));
-//                $this->googleClient->setRedirectUri("http://localhost/gw-dev/public/");
                 $this->googleClient->addScope('email');
                 $this->googleClient->addScope('profile');
                 $this->loginURL = $this->googleClient->createAuthUrl();
@@ -37,6 +35,10 @@ class UserModel extends Model
 
         function getLoginURL(){
             return $this->loginURL;
+        }
+
+        function getGoogleClient(){
+            return $this->googleClient;
         }
 
         function useGoogleLogin(){

@@ -44,12 +44,11 @@ class User extends BaseController
                                         if ($userModel->isAlreadyRegister($data['id'])) {
                                                 // Registered user
                                                 $userdata['updated_at'] = $currentDateTime;
-                                                $userModel->save($userdata);
                                         } else {
                                                 //new User want to Login
                                                 $userdata['created_at'] = $currentDateTime;
-                                                $userModel->insert($userdata);
                                         }
+                                        $userModel->save($userdata);
                                         session()->set("LoggedUser", $userdata);
                                         session()->setFlashData("alert",[
                                                 'type'    => 'success',

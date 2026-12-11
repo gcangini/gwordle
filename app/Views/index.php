@@ -70,6 +70,14 @@ if (!empty($alert)):
             <li><a href="#" onclick="router('game'); toggleMenu()"><i class="fa-solid fa-robot"></i> BOT play</a></li>
             <li><a href="#" onclick="router('list'); toggleMenu()"><i class="fa-solid fa-list"></i> Words List</a></li>
             <li><a href="#" onclick="router('helper'); toggleMenu()"><i class="fa-solid fa-question"></i> Helper</a></li>
+<?php
+if (isset($login)) {
+?>
+            <li><a href="#" onclick="router('ranking'); toggleMenu()"><i class="fa-solid fa-trophy"></i> <?= date('M.Y');?> ranking</a></li>
+            <li><a href="#" onclick="router('history'); toggleMenu()"><i class="fa-solid fa-chart-simple"></i> all-time standings</a></li>
+<?php
+}
+?>
             <li id="btn-install"><a href="#"><i class="fa-solid fa-mobile-screen-button"></i> Install</a></li>
         </ul>
 
@@ -327,6 +335,210 @@ if (isset($p_words) && (count($p_words) != 0)) {
 
         </section>
         <!-- /WORDS LIST PAGE -->
+
+<!-- CLASSIFICA / SCHEMA PAGE -->
+<section id="view-ranking" class="hidden-view">
+    <div class="card schema-card">
+        <!-- Intestazione con titolo e bottone Info per la legenda -->
+        <div class="schema-header">
+            <h2><i class="fa-solid fa-trophy"></i> December 2026</h2>
+            <button type="button" class="btn-info-legend" onclick="openLegendModal()" title="Regole punteggio" aria-label="Regole punteggio">
+                <i class="fa-solid fa-circle-info"></i> <span>Points</span>
+            </button>
+        </div>
+
+        <!-- Griglia 7 colonne con header e totali fissi -->
+        <div class="schema-wrapper">
+            <table class="schema-grid" id="schema-table">
+                <thead>
+                    <tr>
+                        <th class="col-date">date</th>
+                        <th class="col-num">#</th>
+                        <th>Cangio</th>
+                        <th>Cea</th>
+                        <th>Fausto</th>
+                        <th>Linda</th>
+                        <th>pW01</th>
+                    </tr>
+                </thead>
+                <tbody id="schema-tbody">
+                    <!-- Esempio delle righe (puoi generarle in PHP o via JS con renderScoreboard) -->
+                    <tr>
+                        <td class="col-date">12-01</td>
+                        <td class="col-num">1991</td>
+                        <td class="score-played">3</td>
+                        <td class="score-tied">2</td>
+                        <td class="score-tied">2</td>
+                        <td class="score-tied">2</td>
+                        <td class="score-played">3</td>
+                    </tr>
+                    <tr>
+                        <td class="col-date">12-02</td>
+                        <td class="col-num">1992</td>
+                        <td class="score-played">4</td>
+                        <td class="score-win">3</td>
+                        <td class="score-none">-</td>
+                        <td class="score-played">5</td>
+                        <td class="score-played">4</td>
+                    </tr>
+                    <tr>
+                        <td class="col-date">12-03</td>
+                        <td class="col-num">1993</td>
+                        <td class="score-played">4</td>
+                        <td class="score-played">4</td>
+                        <td class="score-win">2</td>
+                        <td class="score-played">4</td>
+                        <td class="score-played">3</td>
+                    </tr>
+                    <!-- ... righe da 12-04 a 12-31 ... -->
+                </tbody>
+                <tfoot id="schema-tfoot">
+                    <tr class="row-avg">
+                        <td colspan="2" class="summary-label">AVG. TRIES</td>
+                        <td>3.7</td>
+                        <td>2.8</td>
+                        <td>3.4</td>
+                        <td>3.3</td>
+                        <td>3.5</td>
+                    </tr>
+                    <tr class="row-points">
+                        <td colspan="2" class="summary-label">POINTS</td>
+                        <td>12</td>
+                        <td class="top-points">21</td>
+                        <td>15</td>
+                        <td>16</td>
+                        <td>13</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</section>
+<!-- /CLASSIFICA / SCHEMA PAGE -->
+
+<!-- POP-UP LEGENDA PUNTEGGI -->
+<div id="legend-modal-overlay" class="modal-overlay" onclick="if(event.target === this) closeLegendModal()">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="legend-modal-title">
+        <div class="modal-icon">
+            <i class="fa-solid fa-circle-info"></i>
+        </div>
+        <h3 id="legend-modal-title" class="modal-title">Points Legend</h3>
+
+        <ul class="legend-list">
+            <li>
+                <span class="legend-badge score-win"></span>
+                <span class="legend-text">Single winner</span>
+                <strong class="legend-pts">+3</strong>
+            </li>
+            <li>
+                <span class="legend-badge score-tied"></span>
+                <span class="legend-text">Tied winner</span>
+                <strong class="legend-pts">+2</strong>
+            </li>
+            <li>
+                <span class="legend-badge score-played"></span>
+                <span class="legend-text">Played</span>
+                <strong class="legend-pts">+1</strong>
+            </li>
+            <li>
+                <span class="legend-badge score-none">-</span>
+                <span class="legend-text">Not played</span>
+                <strong class="legend-pts">0</strong>
+            </li>
+            <li>
+                <span class="legend-badge score-fail">X</span>
+                <span class="legend-text">Not solved</span>
+                <strong class="legend-pts">-1</strong>
+            </li>
+        </ul>
+
+        <button type="button" class="btn btn-primary modal-close-btn" onclick="closeLegendModal()">
+            Close
+        </button>
+    </div>
+</div>
+
+        <!-- HISTORIC LIST PAGE -->
+        <section id="view-history" class="hidden-view">
+            <!-- PODIO CAMPIONATO (popolato dinamicamente via JS) -->
+<div id="podium-container" class="podium-wrapper" aria-label="Podio del mese"></div>
+    <div class="card schema-card">
+        <!-- Intestazione con titolo e bottone Info per la legenda -->
+        <div class="schema-header">
+            <h2><i class="fa-solid fa-trophy"></i> December 2026</h2>
+            <button type="button" class="btn-info-legend" onclick="openLegendModal()" title="Regole punteggio" aria-label="Regole punteggio">
+                <i class="fa-solid fa-circle-info"></i> <span>Points</span>
+            </button>
+        </div>
+
+        <!-- Griglia 7 colonne con header e totali fissi -->
+        <div class="schema-wrapper">
+            <table class="schema-grid" id="schema-table">
+                <thead>
+                    <tr>
+                        <th class="col-date">date</th>
+                        <th class="col-num">#</th>
+                        <th>Cangio</th>
+                        <th>Cea</th>
+                        <th>Fausto</th>
+                        <th>Linda</th>
+                        <th>pW01</th>
+                    </tr>
+                </thead>
+                <tbody id="schema-tbody">
+                    <!-- Esempio delle righe (puoi generarle in PHP o via JS con renderScoreboard) -->
+                    <tr>
+                        <td class="col-date">12-01</td>
+                        <td class="col-num">1991</td>
+                        <td class="score-played">3</td>
+                        <td class="score-tied">2</td>
+                        <td class="score-tied">2</td>
+                        <td class="score-tied">2</td>
+                        <td class="score-played">3</td>
+                    </tr>
+                    <tr>
+                        <td class="col-date">12-02</td>
+                        <td class="col-num">1992</td>
+                        <td class="score-played">4</td>
+                        <td class="score-win">3</td>
+                        <td class="score-none">-</td>
+                        <td class="score-played">5</td>
+                        <td class="score-played">4</td>
+                    </tr>
+                    <tr>
+                        <td class="col-date">12-03</td>
+                        <td class="col-num">1993</td>
+                        <td class="score-played">4</td>
+                        <td class="score-played">4</td>
+                        <td class="score-win">2</td>
+                        <td class="score-played">4</td>
+                        <td class="score-played">3</td>
+                    </tr>
+                    <!-- ... righe da 12-04 a 12-31 ... -->
+                </tbody>
+                <tfoot id="schema-tfoot">
+                    <tr class="row-avg">
+                        <td colspan="2" class="summary-label">AVG. TRIES</td>
+                        <td>3.7</td>
+                        <td>2.8</td>
+                        <td>3.4</td>
+                        <td>3.3</td>
+                        <td>3.5</td>
+                    </tr>
+                    <tr class="row-points">
+                        <td colspan="2" class="summary-label">POINTS</td>
+                        <td>12</td>
+                        <td class="top-points">21</td>
+                        <td>15</td>
+                        <td>16</td>
+                        <td>13</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+        </section>
+        <!-- /HISTORIC LIST PAGE -->
 
     </main>
     <!-- /MAIN -->

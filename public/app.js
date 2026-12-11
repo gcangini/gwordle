@@ -25,12 +25,18 @@ function router(viewName) {
         targetId = 'view-helper';
     } else if (viewName === 'list') {
         targetId = 'view-lists';
+    } else if (viewName === 'ranking') {
+        targetId = 'view-ranking';
+    } else if (viewName === 'history') {
+        targetId = 'view-history';
     }
 
     // Mostra la sezione target
     const targetEl = document.getElementById(targetId);
-    targetEl.classList.remove('hidden-view');
-    targetEl.classList.add('active-view');
+    if (targetEl) {
+        targetEl.classList.remove('hidden-view');
+        targetEl.classList.add('active-view');
+    }
 
     // Scrolla in cima
     window.scrollTo(0, 0);
@@ -132,6 +138,111 @@ function showAppModal(title, message, type = 'info') {
 }
 
 /**
+ * Apertura / Chiusura Pop-up Legenda
+ */
+function openLegendModal() {
+    const modal = document.getElementById('legend-modal-overlay');
+    if (modal) modal.classList.add('active');
+}
+
+function closeLegendModal() {
+    const modal = document.getElementById('legend-modal-overlay');
+    if (modal) modal.classList.remove('active');
+}
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeLegendModal();
+});
+
+/**
+ * Popola automaticamente la tabella (31 righe + AVG. TRIES + POINTS)
+ * @param {Array<string>} players - es. ['Cangio', 'Cea', 'Fausto', 'Linda', 'pW01']
+ * @param {Array<Object>} rows - es. [{ date: '2026-12-01', num: 1991, scores: [3, 2, 2, 2, 3] }, ...]
+ */
+function renderScoreboard(players, rows) {
+    const tbody = document.getElementById('schema-tbody');
+    const tfoot = document.getElementById('schema-tfoot');
+    if (!tbody || !tfoot) return;
+
+    const totalPoints = new Array(players.length).fill(0);
+    const sumTries = new Array(players.length).fill(0);
+    const countPlayed = new Array(players.length).fill(0);
+
+    tbody.innerHTML = rows.map(row => {
+        // Trova il punteggio minimo valido (1..6) del giorno per evidenziare i vincitori
+        const validNums = row.scores.filter(s => typeof s === 'number' && s >= 1 && s <= 6);
+        const minScore = validNums.length ? Math.min(...validNums) : null;
+        const winnersCount = minScore !== null ? validNums.filter(s => s === minScore).length : 0;
+
+        // Formatta data compatta "MM-DD" per mobile (es. "2026-12-01" -> "12-01")
+        const shortDate = row.date.length >= 10 ? row.date.slice(5) : row.date;
+
+        const cellsHtml = row.scores.map((val, idx) => {
+            if (val === null || val === '' || val === undefined) {
+                return `<td></td>`;
+            }
+            if (val === '-') {
+                return `<td class="score-none">-</td>`;
+            }
+            if (String(val).toUpperCase() === 'X') {
+                totalPoints[idx] -= 1;
+                return `<td class="score-fail">X</td>`;
+            }
+
+            const numVal = Number(val);
+            sumTries[idx] += numVal;
+            countPlayed[idx] += 1;
+
+            if (numVal === minScore) {
+                if (winnersCount === 1) {
+                    totalPoints[idx] += 3;
+                    return `<td class="score-win">${numVal}</td>`;
+                } else {
+                    totalPoints[idx] += 2;
+                    return `<td class="score-tied">${numVal}</td>`;
+                }
+            } else {
+                totalPoints[idx] += 1;
+                return `<td class="score-played">${numVal}</td>`;
+            }
+        }).join('');
+
+        return `
+            <tr>
+                <td class="col-date">${shortDate}</td>
+                <td class="col-num">${row.num}</td>
+                ${cellsHtml}
+            </tr>
+        `;
+    }).join('');
+
+    // Calcola riga AVG. TRIES e riga POINTS
+    const maxPts = Math.max(...totalPoints);
+
+    const avgCells = players.map((_, idx) => {
+        const avg = countPlayed[idx] > 0 ? (sumTries[idx] / countPlayed[idx]).toFixed(1) : '-';
+        return `<td>${avg}</td>`;
+    }).join('');
+
+    const ptsCells = players.map((_, idx) => {
+        const pts = totalPoints[idx];
+        const cls = (pts === maxPts && pts > 0) ? ' class="top-points"' : '';
+        return `<td${cls}>${pts}</td>`;
+    }).join('');
+
+    tfoot.innerHTML = `
+        <tr class="row-avg">
+            <td colspan="2" class="summary-label">AVG. TRIES</td>
+            ${avgCells}
+        </tr>
+        <tr class="row-points">
+            <td colspan="2" class="summary-label">POINTS</td>
+            ${ptsCells}
+        </tr>
+    `;
+}
+
+/**
  * Service Worker
  */
 // Check if servce worker is supported
@@ -191,4 +302,66 @@ if (installBtn) {
         installBtn.style.display = 'none';
         deferredPrompt = null;
     });
+}
+
+/**
+ * Genera dinamicamente il podio gestendo qualsiasi combinazione di pari merito
+ * @param {Array<{name: string, points: number}>} standings
+ * @param {string} containerId - Default 'podium-container'
+ */
+function renderPodium(standings, containerId = 'podium-container') {
+    const container = document.getElementById(containerId);
+    if (!container || !Array.isArray(standings) || standings.length === 0) return;
+
+    // 1. Ordina i giocatori per punteggio decrescente
+    const sorted = [...standings].sort((a, b) => b.points - a.points);
+
+    // 2. Assegna il piazzamento (1, 1, 3 / 1, 2, 2 / 1, 2, 3, 3)
+    const ranked = sorted.map((player, idx) => {
+        const rank = (idx > 0 && player.points === sorted[idx - 1].points)
+            ? null // verrà ereditato dal precedente
+            : idx + 1;
+        return { ...player, rank };
+    });
+
+    for (let i = 1; i < ranked.length; i++) {
+        if (ranked[i].rank === null) {
+            ranked[i].rank = ranked[i - 1].rank;
+        }
+    }
+
+    // 3. Filtra solo chi sale sul podio (posizioni 1, 2, 3)
+    const firsts  = ranked.filter(p => p.rank === 1);
+    const seconds = ranked.filter(p => p.rank === 2);
+    const thirds  = ranked.filter(p => p.rank === 3);
+
+    // 4. Disposizione visiva delle colonne:
+    // - Se c'è un solo 1° posto e almeno un 2°: [2° a sinistra, 1° al centro, eventuali altri 2° e 3° a destra]
+    // - Se ci sono più 1° posti a pari merito: [tutti i 1° posti affiancati, poi eventuali 3° a destra]
+    let orderedColumns = [];
+    if (firsts.length === 1 && seconds.length >= 1) {
+        orderedColumns = [
+            seconds[0],
+            firsts[0],
+            ...seconds.slice(1),
+            ...thirds
+        ];
+    } else {
+        orderedColumns = [
+            ...firsts,
+            ...seconds,
+            ...thirds
+        ];
+    }
+
+    // 5. Render HTML
+    container.innerHTML = orderedColumns.map(p => `
+        <div class="podium-col rank-${p.rank}">
+            <div class="podium-player" title="${p.name}">${p.name}</div>
+            <div class="podium-step">
+                <span class="podium-rank">${p.rank}°</span>
+                <span class="podium-pts">${p.points} pt</span>
+            </div>
+        </div>
+    `).join('');
 }

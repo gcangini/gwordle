@@ -25,6 +25,21 @@ CREATE TABLE `words` (
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 
 --
+-- Create `user` table
+--
+CREATE TABLE `user` (
+  `id` int(10) UNSIGNED NOT NULL,
+  `oauth_id` varchar(50) NOT NULL,
+  `name` varchar(100) NOT NULL,
+  `email` varchar(100) NOT NULL,
+  `img` varchar(500) NOT NULL,
+  `created_at` varchar(50) NOT NULL,
+  `updated_at` varchar(50) NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `email` (`email`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+--
 -- Create `gwordle` user
 --
 DROP USER IF EXISTS `gwordle`@`localhost`;

@@ -83,6 +83,54 @@ function cycleColor(element, index, inputId) {
     }
 }
 
+function closeAppModal() {
+    const overlay = document.getElementById('app-modal-overlay');
+    if (overlay) {
+        overlay.classList.remove('active');
+    }
+}
+
+function closeModalOnBackdrop(event) {
+    if (event.target.id === 'app-modal-overlay') {
+        closeAppModal();
+    }
+}
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+        closeAppModal();
+    }
+});
+
+// Helper opzionale per invocare lo stesso pop-up anche lato client (JS)
+function showAppModal(title, message, type = 'info') {
+    let overlay = document.getElementById('app-modal-overlay');
+    const icons = {
+        error: 'fa-circle-xmark',
+        warning: 'fa-triangle-exclamation',
+        success: 'fa-circle-check',
+        info: 'fa-circle-info'
+    };
+
+    if (!overlay) {
+        overlay = document.createElement('div');
+        overlay.id = 'app-modal-overlay';
+        overlay.className = 'modal-overlay';
+        overlay.onclick = closeModalOnBackdrop;
+        document.body.appendChild(overlay);
+    }
+
+    overlay.innerHTML = `
+        <div class="modal-card modal-${type}" role="alertdialog" aria-modal="true">
+            <div class="modal-icon"><i class="fa-solid ${icons[type] || icons.info}"></i></div>
+            <h3 class="modal-title">${title}</h3>
+            <p class="modal-message">${message}</p>
+            <button type="button" class="btn btn-primary modal-close-btn" onclick="closeAppModal()">OK, ho capito</button>
+        </div>
+    `;
+    overlay.classList.add('active');
+}
+
 /**
  * Service Worker
  */

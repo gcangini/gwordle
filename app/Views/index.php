@@ -34,6 +34,35 @@
     </header>
     <!-- /HEADER -->
 
+    <!-- POP-UP (Error/Warning) -->
+<?php 
+$alert = session()->getFlashdata('alert'); 
+// Struttura attesa: ['type' => 'error' | 'warning' | 'success', 'title' => 'Titolo', 'message' => 'Testo...']
+if (!empty($alert)): 
+?>
+<div id="app-modal-overlay" class="modal-overlay active" onclick="closeModalOnBackdrop(event)">
+    <div class="modal-card modal-<?= esc($alert['type'] ?? 'info') ?>" role="alertdialog" aria-modal="true">
+        <div class="modal-icon">
+            <?php if (($alert['type'] ?? '') === 'error'): ?>
+                <i class="fa-solid fa-circle-xmark"></i>
+            <?php elseif (($alert['type'] ?? '') === 'warning'): ?>
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            <?php else: ?>
+                <i class="fa-solid fa-circle-check"></i>
+            <?php endif; ?>
+        </div>
+
+        <h3 class="modal-title"><?= esc($alert['title'] ?? 'Avviso') ?></h3>
+        <p class="modal-message"><?= esc($alert['message']) ?></p>
+
+        <button type="button" class="btn btn-primary modal-close-btn" onclick="closeAppModal()">
+            OK, got it.
+        </button>
+    </div>
+</div>
+<?php endif; ?>
+    <!-- /POP-UP (Error/Warning) -->
+
     <!-- MENU -->
     <nav id="side-menu" class="side-menu">
         <button class="close-btn" onclick="toggleMenu()">✕</button>
@@ -43,6 +72,31 @@
             <li><a href="#" onclick="router('helper'); toggleMenu()"><i class="fa-solid fa-question"></i> Helper</a></li>
             <li id="btn-install"><a href="#"><i class="fa-solid fa-mobile-screen-button"></i> Install</a></li>
         </ul>
+
+        <!-- Sezione Login / Logout ancorata in fondo -->
+        <div class="menu-auth">
+<?php
+if (isset($login)) {
+?>
+            <!-- Stato: LOGGATO -->
+            <div id="user-logged-box" class="logged-box">
+                <span id="user-name" class="user-label"><?= esc($login['name']); ?></span>
+                <button id="btn-logout" class="auth-btn logout-btn" onclick="toggleMenu(); window.location.href='<?= base_url('user/logout') ?>';">
+                    <i class="fa-solid fa-right-from-bracket"></i> Logout
+                </button>
+            </div>
+<?php
+} else {
+?>
+           <!-- Stato: NON loggato -->
+            <button id="btn-google-login" class="auth-btn google-btn" onclick="toggleMenu(); window.location.href='<?= esc($loginURL) ?>';">
+                <i class="fa-brands fa-google"></i> Accedi con Google
+            </button>
+<?php
+}
+?>
+
+        </div>
     </nav>
     <!-- /MENU -->
 

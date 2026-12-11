@@ -365,3 +365,107 @@ function renderPodium(standings, containerId = 'podium-container') {
         </div>
     `).join('');
 }
+
+/**
+ * Inizializza i filtri per anno nella modale dei mesi
+ */
+function initYearFilters() {
+    const filterBar = document.getElementById('year-filter-bar');
+    const options = document.querySelectorAll('#month-scroll-list .month-option');
+    if (!filterBar || options.length === 0) return;
+
+    // Estrae gli anni unici presenti nell'elenco (es. ['2026', '2025', '2024', '2023'])
+    const years = [...new Set(Array.from(options).map(opt => opt.dataset.year).filter(Boolean))];
+
+    // Se c'è un solo anno disponibile, nasconde la barra filtri
+    if (years.length <= 1) {
+        filterBar.style.display = 'none';
+        return;
+    }
+
+    const pillsHtml = [
+        `<button type="button" class="year-pill active" data-filter-year="all" onclick="filterMonthsByYear('all', this)">Tutti (${options.length})</button>`,
+        ...years.map(y => `<button type="button" class="year-pill" data-filter-year="${y}" onclick="filterMonthsByYear('${y}', this)">${y}</button>`)
+    ];
+
+    filterBar.innerHTML = pillsHtml.join('');
+}
+
+function filterMonthsByYear(year, pillBtn) {
+    document.querySelectorAll('#year-filter-bar .year-pill').forEach(p => p.classList.remove('active'));
+    if (pillBtn) pillBtn.classList.add('active');
+
+    document.querySelectorAll('#month-scroll-list .month-option').forEach(opt => {
+        opt.style.display = (year === 'all' || opt.dataset.year === year) ? 'flex' : 'none';
+    });
+}
+
+function openMonthPicker() {
+    const overlay = document.getElementById('month-picker-overlay');
+    const trigger = document.getElementById('btn-select-month');
+    if (!overlay) return;
+
+    // Genera i filtri anno la prima volta
+    const filterBar = document.getElementById('year-filter-bar');
+    if (filterBar && filterBar.children.length === 0) {
+        initYearFilters();
+    }
+
+    overlay.classList.add('active');
+    if (trigger) trigger.setAttribute('aria-expanded', 'true');
+
+    // Porta automaticamente il mese attivo al centro della lista visibile
+    const activeOpt = overlay.querySelector('.month-option.active');
+    if (activeOpt) {
+        setTimeout(() => {
+            activeOpt.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        }, 50);
+    }
+}
+
+function closeMonthPicker() {
+    const overlay = document.getElementById('month-picker-overlay');
+    const trigger = document.getElementById('btn-select-month');
+    if (overlay) overlay.classList.remove('active');
+    if (trigger) trigger.setAttribute('aria-expanded', 'false');
+}
+
+/**
+ * Gestisce il click su un mese dell'elenco
+ */
+function selectMonth(optionBtn) {
+    const ym = optionBtn.dataset.ym; // es. "2026-10"
+    const label = optionBtn.querySelector('.month-name').textContent.trim();
+
+    // 1. Aggiorna stato visivo nella lista e sul bottone header
+    document.querySelectorAll('#month-scroll-list .month-option').forEach(opt => opt.classList.remove('active'));
+    optionBtn.classList.add('active');
+
+    const labelEl = document.getElementById('current-month-label');
+    if (labelEl) labelEl.textContent = label;
+
+    closeMonthPicker();
+
+    // 2. Aggiornamento dati lato PHP:
+    // OPZIONE A (Reload classico con parametro GET in CodeIgniter):
+    // window.location.href = `${ciSiteURL}/history?month=${encodeURIComponent(ym)}`;
+
+    // OPZIONE B (Aggiornamento dinamico SPA via fetch JSON senza ricaricare la pagina):
+    loadChampionshipData(ym);
+}
+
+/**
+ * Esempio di caricamento asincrono dal controller PHP (Opzione B)
+ */
+async function loadChampionshipData(ym) {
+    try {
+        const res = await fetch(`${ciSiteURL}/championship/data/${encodeURIComponent(ym)}`);
+        if (!res.ok) throw new Error('Errore caricamento mese');
+        const data = await res.json();
+        // Atteso: { players: [...], rows: [...], standings: [...] }
+        renderPodium(data.standings);
+        renderScoreboard(data.players, data.rows);
+    } catch (err) {
+        console.error(err);
+    }
+}

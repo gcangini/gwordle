@@ -983,3 +983,197 @@ footer a {
         font-size: 0.84rem;
     }
 }
+
+/* --- BOTTONE TITOLO SELEZIONE MESE --- */
+.btn-month-selector {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background-color: #ffffff;
+    color: var(--logo-blue);
+    border: 1.5px solid var(--logo-blue);
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s, transform 0.1s;
+    max-width: 72%;
+}
+
+.btn-month-selector:hover {
+    background-color: #eef3f9;
+}
+
+.btn-month-selector:active {
+    transform: scale(0.98);
+}
+
+.btn-month-selector span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.btn-month-selector .chevron-icon {
+    font-size: 0.78rem;
+    opacity: 0.85;
+    flex-shrink: 0;
+}
+
+/* --- MODALE / BOTTOM-SHEET SELETTORE MESE --- */
+.month-picker-card {
+    max-width: 400px;
+    padding: 1.25rem 1rem 1rem 1rem;
+    display: flex;
+    flex-direction: column;
+    max-height: 80vh;
+    max-height: 80dvh;
+}
+
+.month-picker-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 0.25rem 0.75rem 0.25rem;
+    border-bottom: 1px solid #eee;
+}
+
+.month-picker-top .modal-title {
+    margin-bottom: 0;
+    font-size: 1.1rem;
+    color: var(--logo-blue);
+}
+
+.month-picker-close {
+    background: none;
+    border: none;
+    font-size: 1.3rem;
+    color: var(--text-light);
+    cursor: pointer;
+    padding: 4px 8px;
+    line-height: 1;
+}
+
+/* Barra pillole filtro anno */
+.year-filter-bar {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 0.75rem 0.25rem;
+    border-bottom: 1px solid #f0f2f5;
+    scrollbar-width: none; /* Firefox */
+}
+
+.year-filter-bar::-webkit-scrollbar {
+    display: none; /* Chrome/Safari */
+}
+
+.year-pill {
+    padding: 5px 12px;
+    border-radius: 16px;
+    border: 1px solid #d8dee6;
+    background-color: #f8f9fa;
+    color: var(--primary-color);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: all 0.15s;
+}
+
+.year-pill.active {
+    background-color: var(--logo-blue);
+    color: #ffffff;
+    border-color: var(--logo-blue);
+}
+
+/* Lista scorrevole mesi */
+.month-scroll-list {
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    margin-top: 0.5rem;
+    padding-right: 2px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.month-option {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 12px 14px;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    text-align: left;
+    cursor: pointer;
+    font-size: 0.95rem;
+    color: var(--text-color);
+    transition: background-color 0.15s;
+}
+
+.month-option:hover {
+    background-color: #f4f6f9;
+}
+
+.month-option .month-name {
+    font-weight: 600;
+    flex-grow: 1;
+}
+
+.month-option .month-meta {
+    font-size: 0.78rem;
+    color: var(--text-light);
+    font-family: monospace;
+}
+
+.month-option .check-icon {
+    color: var(--logo-blue);
+    opacity: 0;
+    font-size: 0.95rem;
+}
+
+.month-option.active {
+    background-color: #eef4fc;
+    border-color: #c5d9f1;
+    color: var(--logo-blue);
+}
+
+.month-option.active .month-name {
+    font-weight: 700;
+}
+
+.month-option.active .check-icon {
+    opacity: 1;
+}
+
+/* Su smartphone ancoriamo il selettore in basso (stile bottom-sheet) per facilitare l'uso con una mano */
+@media (max-width: 540px) {
+    .month-picker-overlay {
+        align-items: flex-end;
+        padding: 0;
+    }
+
+    .month-picker-card {
+        max-width: 100%;
+        border-radius: 16px 16px 0 0;
+        max-height: 75dvh;
+        padding-bottom: calc(1rem + env(safe-area-inset-bottom));
+        animation: slideUpSheet 0.25s ease-out;
+    }
+
+    .btn-month-selector {
+        font-size: 0.92rem;
+        padding: 6px 11px;
+    }
+}
+
+@keyframes slideUpSheet {
+    from { transform: translateY(100%); }
+    to   { transform: translateY(0); }
+}

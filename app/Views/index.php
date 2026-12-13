@@ -75,8 +75,8 @@
             <?php
             if (isset($login)) {
             ?>
-                <li><a href="#" onclick="router('ranking'); toggleMenu()"><i class="fa-solid fa-trophy"></i> <?= date('M.Y'); ?> ranking</a></li>
-                <li><a href="#" onclick="router('history'); toggleMenu()"><i class="fa-solid fa-chart-simple"></i> all-time standings</a></li>
+                <li><a href="#" onclick="router('ranking'); toggleMenu()"><i class="fa-solid fa-trophy"></i> ranking</a></li>
+                <li><a href="#" onclick="router('stats'); toggleMenu()"><i class="fa-solid fa-chart-simple"></i> statistics</a></li>
             <?php
             }
             ?>
@@ -189,7 +189,7 @@
         <section id="view-helper" class="hidden-view">
             <form action="<?= base_url('helper') ?>" method="POST" id="helper-form">
                 <div class="card">
-                    <h2>Wordle Helper</h2>
+                    <h2><i class="fa-solid fa-question"></i> Wordle Helper</h2>
                     <?php
                     if (!isset($p_words) || (count($p_words) != 6)) {
                     ?>
@@ -308,7 +308,7 @@
         <!-- WORDS LIST PAGE -->
         <section id="view-lists" class="hidden-view">
             <div class="card">
-                Select words:
+                <h2><i class="fa-solid fa-list"></i> Words List (<span id="word-num"></span>)</h2>
                 <div class="word-tags">
                     <span class="official"><input type="checkbox" id="check-official" checked onchange="printWords();"> List</span>
                     <span class="ext"><input type="checkbox" id="check-ext" onchange="printWords();"> Ext</span>
@@ -324,7 +324,6 @@
                 </div>
             </div>
             <div class="card">
-                <h2>Words List (<span id="word-num"></span>)</h2>
                 <div class="list-container" id="word-list"></div>
             </div>
 
@@ -340,97 +339,18 @@
 
         <?php
         if (isset($login)) {
-            $activeLabel = 'November 2026';
+            $month ??= (new \DateTimeImmutable('first day of this month midnight',  new \DateTimeZone('Europe/Rome')))->format('Y-m');
+            $activeLabel = \DateTime::createFromFormat('Y-m', $month)->format('F Y');
         ?>
-            <!-- CLASSIFICA / SCHEMA PAGE -->
+
+            <!-- RANKING PAGE -->
             <section id="view-ranking" class="hidden-view">
-                <div class="card schema-card">
-                    <!-- Intestazione con titolo e bottone Info per la legenda -->
-                    <div class="schema-header">
-                        <h2><i class="fa-solid fa-trophy"></i> December 2026</h2>
-                        <button type="button" class="btn-info-legend" onclick="openLegendModal()" title="Regole punteggio" aria-label="Regole punteggio">
-                            <i class="fa-solid fa-circle-info"></i> <span>Points</span>
-                        </button>
-                    </div>
-
-                    <!-- Griglia 7 colonne con header e totali fissi -->
-                    <div class="schema-wrapper">
-                        <table class="schema-grid" id="schema-table">
-                            <thead>
-                                <tr>
-                                    <th class="col-date">date</th>
-                                    <th class="col-num">#</th>
-                                    <th>Cangio</th>
-                                    <th>Cea</th>
-                                    <th>Fausto</th>
-                                    <th>Linda</th>
-                                    <th>pW01</th>
-                                </tr>
-                            </thead>
-                            <tbody id="schema-tbody">
-                                <!-- Esempio delle righe (puoi generarle in PHP o via JS con renderScoreboard) -->
-                                <tr>
-                                    <td class="col-date">12-01</td>
-                                    <td class="col-num">1991</td>
-                                    <td class="score-played">3</td>
-                                    <td class="score-tied">2</td>
-                                    <td class="score-tied">2</td>
-                                    <td class="score-tied">2</td>
-                                    <td class="score-played">3</td>
-                                </tr>
-                                <tr>
-                                    <td class="col-date">12-02</td>
-                                    <td class="col-num">1992</td>
-                                    <td class="score-played">4</td>
-                                    <td class="score-win">3</td>
-                                    <td class="score-none">-</td>
-                                    <td class="score-played">5</td>
-                                    <td class="score-played">4</td>
-                                </tr>
-                                <tr>
-                                    <td class="col-date">12-03</td>
-                                    <td class="col-num">1993</td>
-                                    <td class="score-played">4</td>
-                                    <td class="score-played">4</td>
-                                    <td class="score-win">2</td>
-                                    <td class="score-played">4</td>
-                                    <td class="score-played">3</td>
-                                </tr>
-                                <!-- ... righe da 12-04 a 12-31 ... -->
-                            </tbody>
-                            <tfoot id="schema-tfoot">
-                                <tr class="row-avg">
-                                    <td colspan="2" class="summary-label">AVG. TRIES</td>
-                                    <td>3.7</td>
-                                    <td>2.8</td>
-                                    <td>3.4</td>
-                                    <td>3.3</td>
-                                    <td>3.5</td>
-                                </tr>
-                                <tr class="row-points">
-                                    <td colspan="2" class="summary-label">POINTS</td>
-                                    <td>12</td>
-                                    <td class="top-points">21</td>
-                                    <td>15</td>
-                                    <td>16</td>
-                                    <td>13</td>
-                                </tr>
-                            </tfoot>
-                        </table>
-                    </div>
-                </div>
-            </section>
-            <!-- /CLASSIFICA / SCHEMA PAGE -->
-
-            <!-- HISTORIC LIST PAGE -->
-            <section id="view-history" class="hidden-view">
                 <!-- PODIO CAMPIONATO (popolato dinamicamente via JS) -->
                 <div id="podium-container" class="podium-wrapper" aria-label="Podio del mese"></div>
 
                 <div class="card schema-card">
-                    <!-- INTESTAZIONE CARD CAMPIONATI PRECEDENTI -->
                     <div class="schema-header">
-                        <!-- Bottone cliccabile al posto del titolo statico -->
+                        <!-- Bottone cliccabile -->
                         <button type="button"
                             id="btn-select-month"
                             class="btn-month-selector"
@@ -513,7 +433,16 @@
                     </div>
                 </div>
             </section>
-            <!-- /HISTORIC LIST PAGE -->
+            <!-- /RANKING PAGE -->
+
+            <!-- STATS PAGE -->
+            <section id="view-stats" class="hidden-view">
+                <div class="card">
+                    <h2><i class="fa-solid fa-chart-simple"></i> Statistics</h2>
+                    <div class="list-container" id="word-list">Coming soon...</div>
+                </div>
+            </section>
+            <!-- /STATS PAGE -->
             <!-- MODAL -->
 
             <!-- POP-UP LEGENDA PUNTEGGI -->
@@ -572,7 +501,7 @@
                     <!-- Elenco scorrevole dei mesi -->
                     <div id="month-scroll-list" class="month-scroll-list" role="listbox">
                         <?php foreach ($monthsList as $m): ?>
-                            <?php $isActive = ($m['ym'] === $selectedYm); ?>
+                            <?php $isActive = ($m['ym'] === $month); ?>
                             <button type="button"
                                 class="month-option <?= $isActive ? 'active' : '' ?>"
                                 data-ym="<?= esc($m['ym']) ?>"
@@ -589,7 +518,7 @@
             </div>
 
         <?php
-        }
+        } // fine pagine per utenti loggati
         ?>
     </main>
     <!-- /MAIN -->
@@ -601,7 +530,7 @@
     <script src="<?= base_url('app.js') ?>"></script>
 
     <script>
-        const words = <?php echo json_encode($words); ?>;
+        const words = <?php echo json_encode(cache('words')); ?>;
         //console.table(words); //DEBUG
 
         function search() {

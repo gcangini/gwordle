@@ -1037,6 +1037,7 @@ footer a {
     align-items: center;
     padding: 0 0.25rem 0.75rem 0.25rem;
     border-bottom: 1px solid #eee;
+    flex-shrink: 0; /* Impedisce che l'header venga compresso */
 }
 
 .month-picker-top .modal-title {
@@ -1055,14 +1056,14 @@ footer a {
     line-height: 1;
 }
 
-/* Barra pillole filtro anno */
+/* Barra pillole filtro anno (va a capo automaticamente al crescere degli anni) */
 .year-filter-bar {
     display: flex;
+    flex-wrap: wrap;
     gap: 6px;
-    overflow-x: auto;
     padding: 0.75rem 0.25rem;
     border-bottom: 1px solid #f0f2f5;
-    scrollbar-width: none; /* Firefox */
+    flex-shrink: 0; /* Risolve lo schiacciamento quando è selezionato "Tutti" */
 }
 
 .year-filter-bar::-webkit-scrollbar {
@@ -1070,16 +1071,16 @@ footer a {
 }
 
 .year-pill {
-    padding: 5px 12px;
+    padding: 6px 11px;
     border-radius: 16px;
     border: 1px solid #d8dee6;
     background-color: #f8f9fa;
     color: var(--primary-color);
     font-size: 0.82rem;
     font-weight: 600;
+    line-height: 1.2;
     cursor: pointer;
     white-space: nowrap;
-    flex-shrink: 0;
     transition: all 0.15s;
 }
 
@@ -1091,6 +1092,8 @@ footer a {
 
 /* Lista scorrevole mesi */
 .month-scroll-list {
+    flex: 1 1 auto;
+    min-height: 0; /* Permette lo scroll interno corretto nel contenitore flex */
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
     margin-top: 0.5rem;

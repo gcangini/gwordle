@@ -27,8 +27,8 @@ function router(viewName) {
         targetId = 'view-lists';
     } else if (viewName === 'ranking') {
         targetId = 'view-ranking';
-    } else if (viewName === 'history') {
-        targetId = 'view-history';
+    } else if (viewName === 'stats') {
+        targetId = 'view-stats';
     }
 
     // Mostra la sezione target

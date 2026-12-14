@@ -43,16 +43,13 @@ CREATE TABLE user (
 --
 CREATE TABLE championship (
     id         INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    month      CHAR(7) NOT NULL,         -- es. 2023-11
+    ym         CHAR(7) NOT NULL,         -- es. 2023-11
     start_id   INT UNSIGNED NOT NULL,    -- id della prima partita del mese
     end_id     INT UNSIGNED NOT NULL,    -- id dell'ultima partita del mese
-    first      TEXT NULL DEFAULT NULL,   -- nick del vincitore del mese
-    second     TEXT NULL DEFAULT NULL,   -- nick del secondo classificato del mese
-    third      TEXT NULL DEFAULT NULL,   -- nick del terzo classificato del mese
     note       TEXT NULL DEFAULT NULL,   -- note aggiuntive sul campionato
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    UNIQUE KEY uq_month (month),
+    UNIQUE KEY uq_ym (ym)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE games (
@@ -79,7 +76,7 @@ CREATE TABLE scores (
         REFERENCES games (id) ON DELETE CASCADE,
     CONSTRAINT fk_scores_user FOREIGN KEY (user_id)
         REFERENCES user (id) ON DELETE RESTRICT,
-    CONSTRAINT chk_tries CHECK (tries IS NULL OR tries BETWEEN 0 AND 6)
+    CONSTRAINT chk_tries CHECK (tries IS NULL OR tries BETWEEN 1 AND 6)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --

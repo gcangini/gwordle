@@ -3,12 +3,14 @@
 namespace App\Models;
 
 use CodeIgniter\Model;
+use CodeIgniter\Database\ConnectionInterface;
+use CodeIgniter\Validation\ValidationInterface;
 
 class UserModel extends Model
 {
         protected $table = 'user';
         protected $primaryKey = 'id';
-        protected $allowedFields = ['oauth_id', 'name', 'email', 'img', 'created_at', 'updated_at'];
+        protected $allowedFields = ['oauth_id', 'nick', 'name', 'email', 'img', 'created_at', 'updated_at'];
 
         protected $googleClient = null;
         protected $loginURL = null;

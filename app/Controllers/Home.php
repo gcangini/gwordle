@@ -10,7 +10,7 @@ class Home extends BaseController
     public function getIndex($view = 'game')
     {
         if ($view == 'offline') {
-            return view('offline', $data);
+            return view('offline');
         }
         $this->data['view'] = $view;
 

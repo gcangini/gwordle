@@ -9,6 +9,7 @@ use Psr\Log\LoggerInterface;
 
 use App\Models\WordsModel;
 use App\Models\UserModel;
+use App\Models\ChampionshipModel;
 
 /**
  * BaseController provides a convenient place for loading components
@@ -58,10 +59,9 @@ abstract class BaseController extends Controller
         }
     }
 
-    protected $activeLabel = 'November 2026';
-
     protected function monthList()
     {
+/*
         $tz = new \DateTimeZone('Europe/Rome');
         
         // Data ancora di Wordle (#0 = 19 giugno 2021 -> #1991 = 1 dicembre 2026)
@@ -92,6 +92,20 @@ abstract class BaseController extends Controller
 
             $current = $current->modify('-1 month');
         }
+*/
+        $championship_model = model(ChampionshipModel::class);
+        $championships_all = $championship_model->orderBy('ym DESC')->findAll();
+        $monthsList = [];
+        foreach ($championships_all as $championship) {
+            $monthsList[] = [
+                'ym'    => $championship['ym'],
+                'year'  => substr($championship['ym'], 0, 4),
+                //'label' => date('F Y', strtotime($championship['ym'] . '-01')),
+                'label' => \DateTimeImmutable::createFromFormat('!Y-m', $championship['ym'])->format('F Y'),
+                'range' => "#{$championship['start_id']} – #{$championship['end_id']}",
+            ];
+        }
+
         return $monthsList;
     }
 }

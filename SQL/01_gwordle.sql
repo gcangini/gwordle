@@ -28,8 +28,8 @@ CREATE TABLE words (
 --
 CREATE TABLE user (
   id         INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  nick       VARCHAR(50) NOT NULL,
   oauth_id   VARCHAR(50) NOT NULL,
+  nick       VARCHAR(50) NOT NULL,
   name       VARCHAR(100) NOT NULL,
   email      VARCHAR(100) NOT NULL,
   img        VARCHAR(500) NOT NULL,

@@ -55,44 +55,13 @@ abstract class BaseController extends Controller
             $user_model = model(UserModel::class);
             $this->data['loginURL'] = $user_model->getLoginURL();
         } else {
-            $this->data['monthsList'] = $this->monthList();
+            if (empty($this->session->get("monthsList")))
+                $this->session->set("monthsList", $this->monthList());
         }
     }
 
     protected function monthList()
     {
-/*
-        $tz = new \DateTimeZone('Europe/Rome');
-        
-        // Data ancora di Wordle (#0 = 19 giugno 2021 -> #1991 = 1 dicembre 2026)
-        $wordleEpoch = new \DateTimeImmutable('2021-06-19', $tz); // inizio di Wordle
-        $startMonth = new \DateTimeImmutable('2022-11-01', $tz); // primo mese di privateWordle
-        $current = new \DateTimeImmutable('first day of this month midnight', $tz);
-
-        $monthsList  = [];
-
-        while ($current >= $startMonth) {
-            $ym      = $current->format('Y-m');
-            $year    = $current->format('Y');
-            $month   = $current->format('F');
-            $label   = $month . ' ' . $year;
-
-            // Calcolo automatico intervallo numeri Wordle del mese
-            $firstDay = $current;
-            $lastDay  = $current->modify('last day of this month');
-            $numStart = (int) $wordleEpoch->diff($firstDay)->days;
-            $numEnd   = (int) $wordleEpoch->diff($lastDay)->days;
-
-            $monthsList[] = [
-                'ym'    => $ym,
-                'year'  => $year,
-                'label' => $label,
-                'range' => "#{$numStart} – #{$numEnd}",
-            ];
-
-            $current = $current->modify('-1 month');
-        }
-*/
         $championship_model = model(ChampionshipModel::class);
         $championships_all = $championship_model->orderBy('ym DESC')->findAll();
         $monthsList = [];

@@ -1,0 +1,158 @@
+/* --- WORDLE TILES (BOT & HELPER) --- */
+.wordle-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.row,
+.wordle-row-interactive {
+    display: flex;
+    gap: 5px;
+}
+
+.tile {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: white;
+    text-transform: uppercase;
+    user-select: none;
+}
+
+.tile.green {
+    background-color: var(--w-green);
+}
+
+.tile.yellow {
+    background-color: var(--w-yellow);
+}
+
+.tile.gray {
+    background-color: var(--w-gray);
+}
+
+.tile.interactive {
+    cursor: pointer;
+    border: 2px solid transparent;
+}
+
+.tile.interactive:active {
+    opacity: 0.8;
+}
+
+/* --- HELPER SPECIFICS --- */
+.helper-row-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.btn-icon-small {
+    background: none;
+    border: none;
+    font-size: 1.2rem;
+    cursor: pointer;
+}
+
+.btn-icon-trash {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 1.2rem;
+    opacity: 0.5;
+}
+
+.btn-icon-trash:hover {
+    opacity: 1;
+    color: red;
+}
+
+.word-tags {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-top: 20px;
+}
+
+.word-tags span {
+    display: inline-block;
+    background: #eee;
+    padding: 5px 10px;
+    border-radius: 4px;
+    margin: 5px;
+    font-family: monospace;
+    font-weight: bold;
+    font-size: 1.1rem;
+}
+
+.word-tags span.official {
+    background: var(--logo-blue);
+    color: #eee;
+}
+
+.word-tags span.ext {
+    background: #666;
+    color: #eee;
+}
+
+.word-tags span.wordle {
+    background: var(--logo-orange);
+    color: #eee;
+}
+
+/* --- WORDS LIST --- */
+.list-container {
+    text-align: left;
+    margin-top: 1rem;
+}
+
+.list-item {
+    padding: 10px 0;
+    border-bottom: 1px solid #eee;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+}
+
+.list-item .word {
+    font-weight: bold;
+    font-size: 1.1rem;
+}
+
+.list-item .meta {
+    color: #888;
+    font-size: 0.9rem;
+}
+
+.list-item .ext {
+    font-style: italic;
+    font-weight: normal !important;
+    color: #888;
+}
+
+.list-item .wordle {
+    color: var(--logo-orange);
+}
+
+.list-item .official {
+    color: var(--logo-blue);
+}
+
+.vertical-list {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.vertical-list span {
+    cursor: pointer;
+}

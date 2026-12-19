@@ -7,7 +7,13 @@
     <meta name="theme-color" content="#234C80">
     <title>gWordle</title>
     <link rel="stylesheet" href="<?= base_url('fa/all.min.css') ?>">
-    <link rel="stylesheet" href="<?= base_url('style.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('css/base.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('css/layout.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('css/modals.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('css/game.css') ?>">
+    <?php if (isset($login)): ?>
+        <link rel="stylesheet" href="<?= base_url('css/championship.css') ?>">
+    <?php endif; ?>
     <link rel="manifest" href="<?= base_url('gwordle.webmanifest') ?>">
     <link rel="icon" type="image/png" href="<?= base_url('img/favicon-96x96.png') ?>" sizes="96x96" />
     <link rel="icon" type="image/svg+xml" href="<?= base_url('img/favicon.svg') ?>" />
@@ -96,7 +102,8 @@
 
     <?php
     $month ??= (new \DateTimeImmutable('first day of this month midnight', new \DateTimeZone('Europe/Rome')))->format('Y-m');
-    $activeLabel = \DateTime::createFromFormat('Y-m', $month)->format('F Y');
+    $monthDate = \DateTime::createFromFormat('!Y-m', $month);
+    $activeLabel = $monthDate ? $monthDate->format('F Y') : $month;
     ?>
 
     <!-- MAIN -->
@@ -122,7 +129,7 @@
                                 for ($i = 0; $i < 5; $i++) {
                                     $share .= $squares[$bot_colors[$k][$i]];
                                 ?>
-                                    <div class="tile <?= $colors[$bot_colors[$k][$i]] ?>"><?= $w[$i] ?></div>
+                                    <div class="tile <?= $colors[$bot_colors[$k][$i]] ?>"><?= esc($w[$i]) ?></div>
                                 <?php
                                 }
                                 $share .= "\\n";

@@ -238,13 +238,19 @@ function renderScoreboard(players, rows) {
             return `<td${cls ? ` class="${cls}"` : ''}>${escapeHtml(label)}</td>`;
         }).join('');
 
+        const word = row.solution_word ? String(row.solution_word).trim().toUpperCase() : '';
+        const dataAttrs = word
+            ? `data-solution="${escapeHtml(word)}" data-wordle-num="${escapeHtml(gameNum)}" role="button" tabindex="0"`
+            : '';
+        const solClass = word ? ' has-solution' : '';
+
         return `
-            <tr>
-                <td class="col-date">${escapeHtml(shortDate)}</td>
-                <td class="col-num">${escapeHtml(gameNum)}</td>
-                ${cellsHtml}
-            </tr>
-        `;
+    <tr>
+        <td class="col-date">${escapeHtml(shortDate)}</td>
+        <td class="col-num${solClass}" ${dataAttrs}>${escapeHtml(gameNum)}</td>
+        ${cellsHtml}
+    </tr>
+`;
     }).join('');
 
     // 3. Footer con AVG. TRIES e POINTS calcolati dal server
@@ -273,4 +279,144 @@ function renderScoreboard(players, rows) {
             ${ptsCells}
         </tr>
     `;
+
+    initSolutionTooltipEvents();
+}
+
+/* --- Tooltip Soluzione (hover su desktop, tap su mobile) --- */
+
+let solutionTooltipInitialized = false;
+let activeSolutionCell = null;
+let isSolutionTooltipPinned = false;
+
+function getSolutionTooltipEl() {
+    let tip = document.getElementById('solution-tooltip');
+    if (!tip) {
+        tip = document.createElement('div');
+        tip.id = 'solution-tooltip';
+        tip.className = 'solution-tooltip';
+        tip.setAttribute('role', 'tooltip');
+        document.body.appendChild(tip);
+    }
+    return tip;
+}
+
+function positionSolutionTooltip(cell) {
+    const tip = getSolutionTooltipEl();
+    const rect = cell.getBoundingClientRect();
+    const tipRect = tip.getBoundingClientRect();
+    const margin = 8;
+    const gap = 8;
+
+    // Di default sopra la cella; se manca spazio vicino al bordo superiore, sotto
+    let top = rect.top - tipRect.height - gap;
+    if (top < margin) {
+        top = rect.bottom + gap;
+    }
+
+    // Centra sulla cella restando dentro i bordi dello schermo
+    let left = rect.left + (rect.width / 2) - (tipRect.width / 2);
+    const maxLeft = window.innerWidth - tipRect.width - margin;
+    left = Math.max(margin, Math.min(left, maxLeft));
+
+    tip.style.top = `${top}px`;
+    tip.style.left = `${left}px`;
+}
+
+function showSolutionTooltip(cell, pinned = false) {
+    const word = cell.dataset.solution;
+    if (!word) return;
+
+    const num = cell.dataset.wordleNum;
+    const tip = getSolutionTooltipEl();
+
+    if (activeSolutionCell && activeSolutionCell !== cell) {
+        activeSolutionCell.classList.remove('tooltip-active');
+    }
+
+    activeSolutionCell = cell;
+    isSolutionTooltipPinned = pinned;
+    cell.classList.add('tooltip-active');
+
+    tip.innerHTML = num
+        ? `<span class="solution-num">#${escapeHtml(num)}</span> <span class="solution-word">${escapeHtml(word)}</span>`
+        : `<span class="solution-word">${escapeHtml(word)}</span>`;
+
+    // Prima posiziona, poi rende visibile (le dimensioni reali servono al calcolo)
+    tip.classList.remove('visible');
+    positionSolutionTooltip(cell);
+    tip.classList.add('visible');
+}
+
+function hideSolutionTooltip() {
+    const tip = document.getElementById('solution-tooltip');
+    if (tip) tip.classList.remove('visible');
+    if (activeSolutionCell) {
+        activeSolutionCell.classList.remove('tooltip-active');
+        activeSolutionCell = null;
+    }
+    isSolutionTooltipPinned = false;
+}
+
+function initSolutionTooltipEvents() {
+    if (solutionTooltipInitialized) return;
+    const tbody = document.getElementById('schema-tbody');
+    if (!tbody) return;
+    solutionTooltipInitialized = true;
+
+    // Hover solo con mouse reale (ignorato su touch)
+    tbody.addEventListener('pointerover', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        const cell = e.target.closest('td.has-solution');
+        if (!cell) return;
+        if (isSolutionTooltipPinned && activeSolutionCell !== cell) return;
+        showSolutionTooltip(cell, isSolutionTooltipPinned && activeSolutionCell === cell);
+    });
+
+    tbody.addEventListener('pointerout', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        const cell = e.target.closest('td.has-solution');
+        if (!cell || (e.relatedTarget && cell.contains(e.relatedTarget))) return;
+        if (!isSolutionTooltipPinned) hideSolutionTooltip();
+    });
+
+    // Click / Tap: toggle (apre, sposta o richiude se si ritocca la stessa cella)
+    tbody.addEventListener('click', (e) => {
+        const cell = e.target.closest('td.has-solution');
+        if (!cell) return;
+
+        if (activeSolutionCell === cell && isSolutionTooltipPinned) {
+            hideSolutionTooltip();
+        } else {
+            showSolutionTooltip(cell, true);
+        }
+    });
+
+    // Accessibilità da tastiera (Invio / Spazio)
+    tbody.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        const cell = e.target.closest('td.has-solution');
+        if (!cell) return;
+        e.preventDefault();
+        if (activeSolutionCell === cell && isSolutionTooltipPinned) {
+            hideSolutionTooltip();
+        } else {
+            showSolutionTooltip(cell, true);
+        }
+    });
+
+    // Chiudi toccando fuori dalle celle data/#
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest('#schema-tbody td.has-solution')) {
+            hideSolutionTooltip();
+        }
+    });
+
+    // Chiudi durante lo scroll (sia della pagina che orizzontale della tabella)
+    document.addEventListener('scroll', hideSolutionTooltip, { passive: true, capture: true });
+
+    // Chiudi con ESC
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') hideSolutionTooltip();
+    });
 }

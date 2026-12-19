@@ -15,22 +15,30 @@ function escapeHtml(str) {
  * Gestione Navigazione SPA
  * @param {string} viewName - 'game' | 'helper' | 'list' | 'ranking' | 'stats'
  */
-function router(viewName) {
+const VIEW_MAP = {
+    game: 'view-game',
+    helper: 'view-helper',
+    list: 'view-lists',
+    ranking: 'view-ranking',
+    stats: 'view-stats'
+};
+
+function router(viewName, updateUrl = true) {
+    let resolvedView = Object.prototype.hasOwnProperty.call(VIEW_MAP, viewName)
+        ? viewName
+        : 'game';
+    let targetEl = document.getElementById(VIEW_MAP[resolvedView]);
+
+    // Se la sezione non è nel DOM (es. utente non loggato su #ranking), ripiega su game
+    if (!targetEl) {
+        resolvedView = 'game';
+        targetEl = document.getElementById(VIEW_MAP.game);
+    }
+
     document.querySelectorAll('main > section').forEach(el => {
         el.classList.remove('active-view');
         el.classList.add('hidden-view');
     });
-
-    const routeMap = {
-        game: 'view-game',
-        helper: 'view-helper',
-        list: 'view-lists',
-        ranking: 'view-ranking',
-        stats: 'view-stats'
-    };
-
-    const targetId = routeMap[viewName] || 'view-game';
-    const targetEl = document.getElementById(targetId);
 
     if (targetEl) {
         targetEl.classList.remove('hidden-view');
@@ -40,6 +48,14 @@ function router(viewName) {
     // Carica automaticamente i dati del campionato la prima volta che si apre la sezione Ranking
     if (viewName === 'ranking' && typeof initChampionshipView === 'function') {
         initChampionshipView();
+    }
+
+    // replaceState aggiorna l'URL senza aggiungere ogni cambio scheda alla cronologia
+    if (updateUrl) {
+        const newHash = '#' + resolvedView;
+        if (window.location.hash !== newHash) {
+            history.replaceState(null, '', newHash);
+        }
     }
 
     window.scrollTo(0, 0);

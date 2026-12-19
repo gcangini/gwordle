@@ -101,7 +101,8 @@
     <!-- /MENU -->
 
     <?php
-    $month ??= (new \DateTimeImmutable('first day of this month midnight', new \DateTimeZone('Europe/Rome')))->format('Y-m');
+    $currentMonth = (new \DateTimeImmutable('first day of this month midnight', new \DateTimeZone('Europe/Rome')))->format('Y-m');
+    $month ??= $currentMonth;
     $monthDate = \DateTime::createFromFormat('!Y-m', $month);
     $activeLabel = $monthDate ? $monthDate->format('F Y') : $month;
     ?>
@@ -168,7 +169,7 @@
         <section id="view-helper" class="hidden-view">
             <form action="<?= base_url('helper') ?>" method="POST" id="helper-form">
                 <div class="card">
-                    <h2><i class="fa-solid fa-question"></i> Wordle Helper</h2>
+                    <h2>Wordle Helper</h2>
                     <?php if (!isset($p_words) || (count($p_words) != 6)): ?>
                         <div class="input-group">
                             <div class="row-input">
@@ -253,7 +254,7 @@
         <!-- WORDS LIST PAGE -->
         <section id="view-lists" class="hidden-view">
             <div class="card">
-                <h2><i class="fa-solid fa-list"></i> Words List (<span id="word-num"></span>)</h2>
+                <h2>Words List (<span id="word-num"></span>)</h2>
                 <div class="word-tags">
                     <span class="official"><input type="checkbox" id="check-official" checked onchange="printWords();"> List</span>
                     <span class="ext"><input type="checkbox" id="check-ext" onchange="printWords();"> Ext</span>
@@ -288,7 +289,9 @@
                 <div id="loadingIndicator" class="loading" hidden>Caricamento classifica...</div>
 
                 <!-- PODIO CAMPIONATO (popolato dinamicamente via JS) -->
-                <div id="podium-container" class="podium-wrapper" aria-label="Podium"></div>
+                <div id="podium-container"
+                    class="podium-wrapper<?= ($month === $currentMonth) ? ' is-provisional' : '' ?>"
+                    aria-label="<?= ($month === $currentMonth) ? 'Provisional podium (month in progress)' : 'Podium' ?>"></div>
 
                 <div class="card schema-card">
                     <div class="schema-header">
@@ -301,6 +304,17 @@
                             <i class="fa-solid fa-calendar-days"></i>
                             <span id="current-month-label"><?= esc($activeLabel) ?></span>
                             <i class="fa-solid fa-chevron-down chevron-icon"></i>
+                        </button>
+
+                        <button type="button"
+                            id="btn-current-month"
+                            class="btn-current-month"
+                            onclick="goToCurrentMonth()"
+                            title="Back to current month"
+                            aria-label="Back to current month"
+                            <?= ($month === $currentMonth) ? 'hidden' : '' ?>>
+                            <i class="fa-solid fa-rotate-left"></i>
+                            <span>Current</span>
                         </button>
 
                         <button type="button" class="btn-info-legend" onclick="openLegendModal()" title="Points rules" aria-label="Points rules">
@@ -413,6 +427,7 @@
             siteUrl: <?= json_encode(rtrim(site_url(), '/')) ?>,
             initialView: <?= json_encode($view ?? 'game') ?>,
             initialMonth: <?= json_encode($month) ?>,
+            currentMonth: <?= json_encode($currentMonth) ?>,
             words: <?= json_encode(cache('words') ?? []) ?>
         };
     </script>

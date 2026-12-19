@@ -87,6 +87,7 @@ function selectMonth(optionBtn) {
 
     closeMonthPicker();
     loadChampionshipData(ym);
+    //updateCurrentMonthButton(ym);
 }
 
 /* --- Caricamento AJAX --- */
@@ -120,6 +121,7 @@ async function loadChampionshipData(ym) {
             }
         }
 
+        updateCurrentMonthButton(ym);
         renderPodium(data.standings || []);
         renderScoreboard(data.players || [], data.rows || []);
     } catch (err) {
@@ -419,4 +421,171 @@ function initSolutionTooltipEvents() {
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') hideSolutionTooltip();
     });
+}
+
+/* --- Navigazione mesi tramite swipe orizzontale (mobile) --- */
+
+let championshipSwipeInitialized = false;
+
+function getSortedMonthOptions() {
+    return Array.from(document.querySelectorAll('#month-scroll-list .month-option'))
+        .filter(btn => btn.dataset.ym)
+        .sort((a, b) => a.dataset.ym.localeCompare(b.dataset.ym));
+}
+
+function triggerChampionshipSwipeAnim(className) {
+    const targets = [
+        document.getElementById('podium-container'),
+        document.querySelector('#view-ranking .schema-card')
+    ].filter(Boolean);
+
+    targets.forEach(el => {
+        el.classList.remove('swipe-next', 'swipe-prev', 'swipe-edge-next', 'swipe-edge-prev');
+        void el.offsetWidth; // riavvia l'animazione
+        el.classList.add(className);
+        el.addEventListener('animationend', () => el.classList.remove(className), { once: true });
+    });
+}
+
+function navigateChampionshipMonth(direction) {
+    const options = getSortedMonthOptions();
+    if (options.length < 2) return false;
+
+    const currentIndex = options.findIndex(btn => btn.classList.contains('active'));
+    if (currentIndex === -1) return false;
+
+    const targetIndex = currentIndex + direction;
+    if (targetIndex < 0 || targetIndex >= options.length) {
+        // Piccola risposta visiva se sei già al primo o all'ultimo mese disponibile
+        triggerChampionshipSwipeAnim(direction > 0 ? 'swipe-edge-next' : 'swipe-edge-prev');
+        return false;
+    }
+
+    const targetBtn = options[targetIndex];
+    if (typeof hideSolutionTooltip === 'function') hideSolutionTooltip();
+
+    triggerChampionshipSwipeAnim(direction > 0 ? 'swipe-next' : 'swipe-prev');
+
+    if (typeof selectMonth === 'function') {
+        selectMonth(targetBtn);
+    } else {
+        targetBtn.click();
+    }
+    return true;
+}
+
+function initChampionshipSwipe() {
+    if (championshipSwipeInitialized) return;
+    const view = document.getElementById('view-ranking');
+    if (!view) return;
+    championshipSwipeInitialized = true;
+
+    let startX = null;
+    let startY = null;
+    let startTime = 0;
+    let lastSwipeAt = 0;
+
+    const MIN_DISTANCE = 60;   // px minimi di spostamento orizzontale
+    const MAX_DURATION = 600;  // ms massimi per considerarlo uno swipe
+    const AXIS_RATIO = 1.5;    // lo spostamento X deve battere Y di almeno 1.5x
+    const EDGE_GUARD = 25;     // ignora i bordi per non rubare il gesto "Indietro" di sistema
+
+    view.addEventListener('touchstart', (e) => {
+        startX = null;
+
+        if (e.touches.length !== 1) return;
+        if (!view.classList.contains('active-view')) return;
+        if (document.querySelector('.modal-overlay.active')) return;
+        if (document.getElementById('side-menu')?.classList.contains('open')) return;
+
+        const touch = e.touches[0];
+        if (touch.clientX < EDGE_GUARD || touch.clientX > window.innerWidth - EDGE_GUARD) {
+            return;
+        }
+
+        // Se la tabella ha scroll orizzontale attivo, lascia la priorità allo scroll delle colonne
+        const scrollable = e.target.closest('.schema-wrapper');
+        if (scrollable && scrollable.scrollWidth > scrollable.clientWidth + 1) {
+            return;
+        }
+
+        startX = touch.clientX;
+        startY = touch.clientY;
+        startTime = Date.now();
+    }, { passive: true });
+
+    view.addEventListener('touchcancel', () => {
+        startX = null;
+    }, { passive: true });
+
+    view.addEventListener('touchend', (e) => {
+        if (startX === null || e.changedTouches.length !== 1) return;
+
+        const touch = e.changedTouches[0];
+        const dx = touch.clientX - startX;
+        const dy = touch.clientY - startY;
+        const elapsed = Date.now() - startTime;
+        startX = null;
+
+        if (elapsed > MAX_DURATION) return;
+        if (Math.abs(dx) < MIN_DISTANCE) return;
+        if (Math.abs(dx) <= Math.abs(dy) * AXIS_RATIO) return;
+
+        const now = Date.now();
+        if (now - lastSwipeAt < 300) return;
+        lastSwipeAt = now;
+
+        // Swipe verso sinistra (dx < 0) = mese successivo (+1)
+        // Swipe verso destra  (dx > 0) = mese precedente (-1)
+        // (Se preferisci la direzione opposta, inverti 1 e -1)
+        navigateChampionshipMonth(dx < 0 ? 1 : -1);
+    }, { passive: true });
+}
+
+/* --- Pulsante ritorno al mese corrente --- */
+
+function getCurrentYm() {
+    if (window.GWORDLE_CONFIG?.currentMonth) {
+        return window.GWORDLE_CONFIG.currentMonth;
+    }
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+}
+
+function updateCurrentMonthButton(activeYm) {
+    const isCurrent = Boolean(activeYm && activeYm === getCurrentYm());
+
+    const btn = document.getElementById('btn-current-month');
+    if (btn) {
+        btn.hidden = (!activeYm || isCurrent);
+    }
+
+    const podium = document.getElementById('podium-container');
+    if (podium) {
+        podium.classList.toggle('is-provisional', isCurrent);
+        podium.setAttribute(
+            'aria-label',
+            isCurrent ? 'Provisional podium (month in progress)' : 'Podium'
+        );
+    }
+}
+
+function goToCurrentMonth() {
+    const currentYm = getCurrentYm();
+    if (typeof hideSolutionTooltip === 'function') hideSolutionTooltip();
+
+    const targetBtn = Array.from(document.querySelectorAll('#month-scroll-list .month-option'))
+        .find(el => el.dataset.ym === currentYm);
+
+    if (targetBtn && typeof selectMonth === 'function') {
+        selectMonth(targetBtn);
+        return;
+    }
+
+    // Fallback se il mese corrente non fosse ancora in monthsList
+    if (typeof loadChampionshipData === 'function') {
+        loadChampionshipData(currentYm);
+    } else {
+        window.location.reload();
+    }
 }

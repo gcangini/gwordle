@@ -291,9 +291,51 @@ class Championship extends BaseController
         return view('insert', $this->data);
     }
 
-    // funzione per aprire la pagina di inserimento score
+    // funzione per inserimento score
     public function postInsert()
     {
-        return view('insert', $this->data);
+        $post = $this->request->getPost(['user', 'game', 'score']);
+
+        $rules = [
+            'user'  => 'required|is_natural_no_zero|is_not_unique[users.id]',
+            'game'  => 'required|is_natural_no_zero|is_not_unique[games.id]',
+            'score' => 'permit_empty|integer|greater_than_equal_to[1]|less_than_equal_to[6]',
+        ];
+
+        if (! $this->validateData($post, $rules)) {
+            return redirect()->back()
+                ->withInput()
+                ->with('errors', $this->validator->getErrors());
+        }
+        $score = $post['score'];
+        $tries = ($score === '' || $score === null) ? null : (int) $score;
+
+        $data = [
+            'user_id' => (int) $post['user'],
+            'game_id' => (int) $post['game'],
+            'tries'   => $tries,
+        ];
+
+        $score_model = model(ScoreModel::class);
+
+        // Evita doppi inserimenti per lo stesso utente e la stessa partita
+        $existing = $score_model
+            ->where('user_id', $data['user_id'])
+            ->where('game_id', $data['game_id'])
+            ->first();
+
+        if ($existing !== null) {
+            return redirect()->back()
+                ->withInput()
+                ->with('errors', ['Punteggio già presente per questo utente e questa partita.']);
+        }
+
+        if ($score_model->insert($data) === false) {
+            return redirect()->back()
+                ->withInput()
+                ->with('errors', ['Errore durante il salvataggio del punteggio.']);
+        }
+
+        return redirect()->back()->with('success', 'Punteggio inserito correttamente.');
     }
 }

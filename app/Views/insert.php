@@ -6,6 +6,22 @@
 </head>
 
 <body>
+    <?php $errors = session()->getFlashdata('errors'); ?>
+    <?php if (! empty($errors)): ?>
+        <div class="alert alert-danger">
+            <ul>
+                <?php foreach ($errors as $error): ?>
+                    <li><?= esc($error) ?></li>
+                <?php endforeach; ?>
+            </ul>
+        </div>
+    <?php endif; ?>
+
+    <?php if ($success = session()->getFlashdata('success')): ?>
+        <div class="alert alert-success">
+            <?= esc($success) ?>
+        </div>
+    <?php endif; ?>
     <form action="" method="POST">
         User:
         <select name="user" id="user">
@@ -19,7 +35,7 @@
         <select name="game" id="game">
             <option value="0">...</option>
             <?php foreach (($games ?? []) as $g): ?>
-                <option value="<?= $g['wordle_num'] ?>">#<?= $g['wordle_num'] ?> (<?= $g['play_date'] ?>)</option>
+                <option value="<?= $g['id'] ?>">#<?= $g['id'] ?> (<?= $g['day'] ?>)</option>
             <?php endforeach; ?>
         </select>
         <br>
@@ -32,7 +48,7 @@
             <option value="4">4</option>
             <option value="5">5</option>
             <option value="6">6</option>
-            <option value="null">X</option>
+            <option value="">X</option>
         </select>
         <br>
         <button type="submit">submit</button>

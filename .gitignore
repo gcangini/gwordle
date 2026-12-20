@@ -4,7 +4,6 @@
 
 # --- 2. DIPENDENZE (Il grosso del framework) ---
 /vendor/
-/composer.lock
 
 # --- 3. FILE GENERATI DAL SERVER ---
 /writable/*

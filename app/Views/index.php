@@ -191,9 +191,13 @@
                                 <input type="hidden" name="w<?= $i ?>" value="<?= esc($w) ?>">
                                 <input type="hidden" name="c<?= $i ?>" id="c<?= $i ?>" value="<?= esc($try_colors[$i - 1]) ?>">
                                 <div class="wordle-row-interactive">
-                                    <?php for ($j = 0; $j < 5; $j++): ?>
-                                        <div class="tile interactive <?= $colors[$try_colors[$i - 1][$j]] ?>" onclick="cycleColor(this, <?= $j ?>, 'c<?= $i ?>')"><?= esc($w[$j]) ?></div>
-                                    <?php endfor; ?>
+                                    <?php for ($j = 0; $j < 5; $j++):
+                                        if (($i == count($p_words)) && ($try_colors[$i - 1][$j] != 2)) { ?>
+                                            <div class="tile interactive <?= $colors[$try_colors[$i - 1][$j]] ?>" onclick="cycleColor(this, <?= $j ?>, 'c<?= $i ?>')"><?= esc($w[$j]) ?></div>
+                                        <?php } else { ?>
+                                            <div class="tile <?= $colors[$try_colors[$i - 1][$j]] ?>"><?= esc($w[$j]) ?></div>
+                                    <?php }
+                                    endfor; ?>
                                 </div>
                                 <button type="submit" name="del<?= $i ?>" value="1" class="btn-icon-trash"><i class="fa-solid fa-trash"></i></button>
                             </div>
@@ -262,7 +266,7 @@
                 </div>
                 <br>
                 <div class="search-box">
-                    <form action="#" onsubmit="event.preventDefault(); printWords();">
+                    <form action="#" onsubmit="event.preventDefault(); printWords(); return false;">
                         <input type="text" id="pattern" name="pattern" placeholder="RegExp...">
                         <button type="submit" class="btn btn-primary">SEARCH <i class="fa-solid fa-play"></i></button>
                     </form>
@@ -286,7 +290,6 @@
             <!-- RANKING PAGE -->
             <section id="view-ranking" class="hidden-view">
                 <p id="championshipNote" class="championship-note" hidden></p>
-                <div id="loadingIndicator" class="loading" hidden>Caricamento classifica...</div>
 
                 <!-- PODIO CAMPIONATO (popolato dinamicamente via JS) -->
                 <div id="podium-container"

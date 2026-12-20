@@ -93,11 +93,8 @@ function selectMonth(optionBtn) {
 /* --- Caricamento AJAX --- */
 
 async function loadChampionshipData(ym) {
-    const loader = document.getElementById('loadingIndicator');
     const noteEl = document.getElementById('championshipNote');
     const baseUrl = window.GWORDLE_CONFIG?.siteUrl || '';
-
-    if (loader) loader.hidden = false;
 
     try {
         const res = await fetch(`${baseUrl}/championship/data/${encodeURIComponent(ym)}`, {
@@ -127,8 +124,6 @@ async function loadChampionshipData(ym) {
     } catch (err) {
         console.error('Errore caricamento campionato:', err);
         showAppModal('Error', 'Unable to load championship data for the selected month.', 'error');
-    } finally {
-        if (loader) loader.hidden = true;
     }
 }
 

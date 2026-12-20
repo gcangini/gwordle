@@ -8,5 +8,5 @@ class ScoresModel extends Model
 {
         protected $table = 'scores';
         protected $primaryKey = 'id';
-        protected $allowedFields = ['id', 'game_id', 'user_id', 'tries'];
+        protected $allowedFields = ['game_id', 'user_id', 'tries'];
 }

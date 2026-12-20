@@ -5,6 +5,10 @@ namespace App\Controllers;
 use App\Controllers\BaseController;
 use CodeIgniter\HTTP\ResponseInterface;
 
+use App\Models\UserModel;
+use App\Models\GamesModel;
+use App\Models\ScoresModel;
+
 class Championship extends BaseController
 {
     /**
@@ -25,23 +29,23 @@ class Championship extends BaseController
 
         $db = \Config\Database::connect();
 
-        // 1. Recupera l'intervallo partite dalla tabella championship (con fallback su play_date)
+        // 1. Recupera l'intervallo partite dalla tabella championship (con fallback su day)
         $champ = $db->table('championship')
             ->where('ym', $ym)
             ->get()
             ->getRowArray();
 
-        $gamesBuilder = $db->table('games')->orderBy('wordle_num', 'ASC');
+        $gamesBuilder = $db->table('games')->orderBy('id', 'ASC');
 
         if ($champ) {
             $gamesBuilder
-                ->where('wordle_num >=', (int) $champ['start_id'])
-                ->where('wordle_num <=', (int) $champ['end_id']);
+                ->where('id >=', (int) $champ['start_id'])
+                ->where('id <=', (int) $champ['end_id']);
         } else {
             $firstDay = $ym . '-01';
             $gamesBuilder
-                ->where('play_date >=', $firstDay)
-                ->where('play_date <=', date('Y-m-t', strtotime($firstDay)));
+                ->where('day >=', $firstDay)
+                ->where('day <=', date('Y-m-t', strtotime($firstDay)));
         }
         //dd($champ, $gamesBuilder->getCompiledSelect(false)); // DUMP & DIE (DEBUG)
         $games = $gamesBuilder->get()->getResultArray();
@@ -199,12 +203,12 @@ class Championship extends BaseController
             }
 
             $rows[] = [
-                'game_id'       => $gid,
-                'date'          => $g['play_date'],
-                'wordle_num'    => (int) $g['wordle_num'],
-                'solution_word' => $g['solution_word'],
-                'min_tries'     => $minTries,
-                'scores'        => $rowCells,
+                //                'game_id'    => $gid,
+                'date'       => $g['day'],
+                'wordle_num' => $gid,
+                'word'       => $g['word'],
+                'min_tries'  => $minTries,
+                'scores'     => $rowCells,
             ];
         }
 
@@ -260,5 +264,36 @@ class Championship extends BaseController
             'rows'      => $rows,
             'standings' => $standings,
         ]);
+    }
+
+
+    // funzione per aprire la pagina di inserimento score
+    public function getInsert()
+    {
+        $user_model = model(UserModel::class);
+        $this->data['users'] = $user_model
+            ->select('id, nick')
+            ->orderBy('id', 'ASC')
+            ->findAll();
+
+        $tz = new \DateTimeZone('Europe/Rome');
+        $start = new \DateTimeImmutable('first day of this month midnight', $tz);
+        $end = $start->modify('first day of next month');
+
+        $games_model = model(GamesModel::class);
+        $this->data['games'] = $games_model
+            ->select('id, day')
+            ->where('day >=', $start->format('Y-m-d'))
+            ->where('day <', $end->format('Y-m-d'))
+            ->orderBy('day', 'DESC')
+            ->findAll();
+
+        return view('insert', $this->data);
+    }
+
+    // funzione per aprire la pagina di inserimento score
+    public function postInsert()
+    {
+        return view('insert', $this->data);
     }
 }

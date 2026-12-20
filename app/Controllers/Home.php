@@ -2,9 +2,6 @@
 
 namespace App\Controllers;
 
-use App\Models\WordsModel;
-use App\Models\UserModel;
-
 class Home extends BaseController
 {
     public function getIndex($view = 'game')

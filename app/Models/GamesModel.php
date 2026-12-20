@@ -8,5 +8,5 @@ class GamesModel extends Model
 {
         protected $table = 'games';
         protected $primaryKey = 'id';
-        protected $allowedFields = ['id', 'play_date', 'wordle_num', 'solution_word'];
+        protected $allowedFields = ['id', 'day', 'word'];
 }

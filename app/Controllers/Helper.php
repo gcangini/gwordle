@@ -2,8 +2,6 @@
 
 namespace App\Controllers;
 
-use Google\Service\Analytics\FilterSearchAndReplaceDetails;
-
 class Helper extends BaseController
 {
     protected $alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
@@ -128,80 +126,6 @@ class Helper extends BaseController
         }
 
         return array_values($candidate);
-    }
-
-    // create RegExp pattern (based on wors/letters/colors)
-    private function createPattern()
-    {
-        $i = 0;
-        $yellow = "";
-        $gray = "";
-        $pattern = array();
-        for ($j = 0; $j < 5; $j++) {
-            $pattern[] = $this->alphabet;
-        }
-        foreach ($this->data['p_words'] as $word) {
-            $color = $this->data['try_colors'][$i];
-            $tmp_gray = "";
-            $tmp_yellow = "";
-            for ($j = 0; $j < 5; $j++) {
-                if (strlen($pattern[$j]) != 1) {
-                    // check $j letter
-                    if ($color[$j] == 2) { // GREEN
-                        $pattern[$j] = $word[$j];
-                        $tmp_yellow .= $word[$j];
-                    } elseif ($color[$j] == 1) { // YELLOW
-                        $pattern[$j] = str_replace($word[$j], "", $pattern[$j]);
-                        $tmp_yellow .= $word[$j];
-                    } else { // GRAY
-                        if (substr_count($word, $word[$j]) == 1) {
-                            $gray .= $word[$j];
-                        } else {
-                            $pattern[$j] = str_replace($word[$j], "", $pattern[$j]);
-                            $tmp_gray .= $word[$j];
-                        }
-                    }
-                } else {
-                    $tmp_yellow .= $word[$j];
-                }
-            }
-            for ($j = 0; $j < strlen($tmp_gray); $j++) {
-                if (substr_count($tmp_yellow, $tmp_gray[$j]) == 0) {
-                    $gray .= $tmp_gray[$j];
-                }
-            }
-            for ($j = 0; $j < strlen($tmp_yellow); $j++) {
-                $tot = substr_count($tmp_yellow, $tmp_yellow[$j]) - substr_count($yellow, $tmp_yellow[$j]);
-                for ($x = 0; $x < $tot; $x++) {
-                    $yellow .= $tmp_yellow[$j];
-                }
-            }
-            $i++;
-        }
-        for ($i = 0; $i < 5; $i++) {
-            for ($j = 0; $j < strlen($gray); $j++) {
-                $pattern[$i] = str_replace($gray[$j], "", $pattern[$i]);
-            }
-        }
-        $res = "";
-        for ($j = 0; $j < 5; $j++) {
-            $res .= "[" . $pattern[$j] . "]";
-        }
-        $res .= "+" . $yellow;
-        return $res;
-    }
-
-    private function match($w, $pattern)
-    {
-        $ptn = substr($pattern, 0, strpos($pattern, "+"));
-        $yellow = substr(strstr($pattern, "+"), 1);
-        if (!preg_match("/" . $ptn . "/i", $w))
-            return false;
-        for ($i = 0; $i < strlen($yellow); $i++) {
-            if (substr_count($yellow, $yellow[$i]) > substr_count($w, $yellow[$i]))
-                return false;
-        }
-        return true;
     }
 
     public function postIndex()

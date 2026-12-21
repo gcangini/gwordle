@@ -9,6 +9,7 @@
     <?php $errors = session()->getFlashdata('errors'); ?>
     <?php if (! empty($errors)): ?>
         <div class="alert alert-danger">
+            <b>ERROR</b>:
             <ul>
                 <?php foreach ($errors as $error): ?>
                     <li><?= esc($error) ?></li>
@@ -19,7 +20,7 @@
 
     <?php if ($success = session()->getFlashdata('success')): ?>
         <div class="alert alert-success">
-            <?= esc($success) ?>
+            <b>SUCCESS</b>: <?= esc($success) ?>
         </div>
     <?php endif; ?>
     <form action="" method="POST">

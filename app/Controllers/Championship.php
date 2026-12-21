@@ -297,16 +297,17 @@ class Championship extends BaseController
         $post = $this->request->getPost(['user', 'game', 'score']);
 
         $rules = [
-            'user'  => 'required|is_natural_no_zero|is_not_unique[users.id]',
+            'user'  => 'required|is_natural_no_zero|is_not_unique[user.id]',
             'game'  => 'required|is_natural_no_zero|is_not_unique[games.id]',
             'score' => 'permit_empty|integer|greater_than_equal_to[1]|less_than_equal_to[6]',
         ];
 
         if (! $this->validateData($post, $rules)) {
-            return redirect()->back()
+            return redirect()->to('championship/insert')
                 ->withInput()
                 ->with('errors', $this->validator->getErrors());
         }
+
         $score = $post['score'];
         $tries = ($score === '' || $score === null) ? null : (int) $score;
 
@@ -316,7 +317,7 @@ class Championship extends BaseController
             'tries'   => $tries,
         ];
 
-        $score_model = model(ScoreModel::class);
+        $score_model = model(ScoresModel::class);
 
         // Evita doppi inserimenti per lo stesso utente e la stessa partita
         $existing = $score_model
@@ -325,17 +326,17 @@ class Championship extends BaseController
             ->first();
 
         if ($existing !== null) {
-            return redirect()->back()
+            return redirect()->to('championship/insert')
                 ->withInput()
-                ->with('errors', ['Punteggio già presente per questo utente e questa partita.']);
+                ->with('errors', ['A score has already been submitted for this user and this game.']);
         }
 
         if ($score_model->insert($data) === false) {
-            return redirect()->back()
+            return redirect()->to('championship/insert')
                 ->withInput()
-                ->with('errors', ['Errore durante il salvataggio del punteggio.']);
+                ->with('errors', ['Error saving the score.']);
         }
 
-        return redirect()->back()->with('success', 'Punteggio inserito correttamente.');
+        return redirect()->to('championship/insert')->with('success', 'Score entered correctly.');
     }
 }

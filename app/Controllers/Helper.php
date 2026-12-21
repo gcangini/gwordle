@@ -20,8 +20,8 @@ class Helper extends BaseController
             }
             $w = strtoupper($w);
             // check again that word is correct
-            if ((null === request()->getPost('del' . $i)) &&  // not marked for deletion
-                (strlen($w) == 5) &&                        // 5 chars
+            if ((null === request()->getPost('del' . $i)) && // not marked for deletion
+                (strlen($w) == 5) &&                         // 5 chars
                 (strspn($w, $this->alphabet) == 5) &&        // all literals
                 (!in_array($w, $this->data['p_words']))      // not already present
             ) {
@@ -70,78 +70,24 @@ class Helper extends BaseController
         } else {
             $this->data['search'] = false;
         }
-    }
 
-    // IA 
-    private function calcolaColori(string $candidata, string $tentativo): string
-    {
-        //$candidata = strtoupper($candidata);
-        //$tentativo = strtoupper($tentativo);
-
-        $risultato = '00000';
-        $conteggio = [];
-
-        // 1° passaggio: assegna i verdi ('2') e conta le lettere rimanenti nella candidata
-        for ($i = 0; $i < 5; $i++) {
-            if ($candidata[$i] === $tentativo[$i]) {
-                $risultato[$i] = '2';
-            } else {
-                $lettera = $candidata[$i];
-                $conteggio[$lettera] = ($conteggio[$lettera] ?? 0) + 1;
-            }
+        // reset
+        if (request()->getPost('reset')) {
+            $this->data['reset'] = true;
+        } else {
+            $this->data['reset'] = false;
         }
-
-        // 2° passaggio: assegna i gialli ('1') consumando le lettere ancora disponibili
-        for ($i = 0; $i < 5; $i++) {
-            if ($risultato[$i] === '2') {
-                continue;
-            }
-
-            $lettera = $tentativo[$i];
-            if (($conteggio[$lettera] ?? 0) > 0) {
-                $risultato[$i] = '1';
-                $conteggio[$lettera]--;
-            }
-        }
-
-        return $risultato;
-    }
-
-    private function filtraParoleHelper(array $dizionario, array $pWords, array $tryColors): array
-    {
-        $candidate = $dizionario;
-
-        foreach ($pWords as $idx => $tentativo) {
-            $feedbackUtente = (string) $tryColors[$idx];
-
-            $candidate = array_filter(
-                $candidate,
-                fn(array $item): bool => $this->calcolaColori($item['word'], $tentativo) === $feedbackUtente
-            );
-
-            // Se la lista è già vuota, inutile valutare i tentativi successivi
-            if ($candidate === []) {
-                break;
-            }
-        }
-
-        return array_values($candidate);
     }
 
     public function postIndex()
     {
         $this->getData();
         if ($this->data['search']) {
-            /*
-            $pattern = $this->createPattern();
-            $this->data['res'] = array();
-            foreach (cache('words') as $w) {
-                if ($this->match($w['word'], $pattern)) {
-                    $this->data['res'][] = $w;
-                }
-            }
-                */
-            $this->data['res'] = $this->filtraParoleHelper(cache('words'), $this->data['p_words'], $this->data['try_colors']);
+            $this->data['res'] = self::filtraParoleHelper(cache('words'), $this->data['p_words'], $this->data['try_colors']);
+        }
+        if ($this->data['reset']) {
+            $this->data['p_words'] = [];
+            $this->data['try_colors'] = [];
         }
         $this->data['view'] = 'helper';
         return view('index', $this->data);

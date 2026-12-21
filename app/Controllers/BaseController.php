@@ -77,4 +77,60 @@ abstract class BaseController extends Controller
 
         return $monthsList;
     }
+
+    // IA 
+    protected static function calcolaColori(string $candidata, string $tentativo): string
+    {
+        //$candidata = strtoupper($candidata);
+        //$tentativo = strtoupper($tentativo);
+
+        $risultato = '00000';
+        $conteggio = [];
+
+        // 1° passaggio: assegna i verdi ('2') e conta le lettere rimanenti nella candidata
+        for ($i = 0; $i < 5; $i++) {
+            if ($candidata[$i] === $tentativo[$i]) {
+                $risultato[$i] = '2';
+            } else {
+                $lettera = $candidata[$i];
+                $conteggio[$lettera] = ($conteggio[$lettera] ?? 0) + 1;
+            }
+        }
+
+        // 2° passaggio: assegna i gialli ('1') consumando le lettere ancora disponibili
+        for ($i = 0; $i < 5; $i++) {
+            if ($risultato[$i] === '2') {
+                continue;
+            }
+
+            $lettera = $tentativo[$i];
+            if (($conteggio[$lettera] ?? 0) > 0) {
+                $risultato[$i] = '1';
+                $conteggio[$lettera]--;
+            }
+        }
+
+        return $risultato;
+    }
+
+    protected static function filtraParoleHelper(array $dizionario, array $pWords, array $tryColors): array
+    {
+        $candidate = $dizionario;
+
+        foreach ($pWords as $idx => $tentativo) {
+            $feedbackUtente = (string) $tryColors[$idx];
+
+            $candidate = array_filter(
+                $candidate,
+                fn(array $item): bool => self::calcolaColori($item['word'], $tentativo) === $feedbackUtente
+            );
+
+            // Se la lista è già vuota, inutile valutare i tentativi successivi
+            if ($candidate === []) {
+                break;
+            }
+        }
+
+        return array_values($candidate);
+    }
 }

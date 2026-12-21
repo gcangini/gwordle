@@ -118,19 +118,19 @@
                 $colors = ["gray", "yellow", "green"];
                 $squares = ["⬜", "🟨", "🟩"];
 
-                if (isset($res) && (count($res) != 0) && isset($sol)) {
-                    $success = ($res[count($res)] == $sol);
-                    $num_try = $success ? count($res) : "X";
+                if (isset($res) && isset($sol)) {
+                    $success = $res['solved'];
+                    $num_try = $success ? $res['tries'] : "X";
                     $share = "🤖 " . $num_try . "/6*\\n";
                 ?>
                     <div class="wordle-grid">
-                        <?php foreach ($res as $k => $w): ?>
+                        <?php foreach ($res['history'] as $history): ?>
                             <div class="row">
                                 <?php
                                 for ($i = 0; $i < 5; $i++) {
-                                    $share .= $squares[$bot_colors[$k][$i]];
+                                    $share .= $squares[$history['feedback'][$i]];
                                 ?>
-                                    <div class="tile <?= $colors[$bot_colors[$k][$i]] ?>"><?= esc($w[$i]) ?></div>
+                                    <div class="tile <?= $colors[$history['feedback'][$i]] ?>"><?= esc($history['word'][$i]) ?></div>
                                 <?php
                                 }
                                 $share .= "\\n";
@@ -207,7 +207,7 @@
                         ?>
                         <br>
                         <div class="actions-row">
-                            <button type="button" class="btn" onclick="window.location.href='<?= base_url('helper') ?>';"><i class="fa-solid fa-rotate-left"></i> Reset</button>
+                            <button type="submit" class="btn" name="reset" value="1"><i class="fa-solid fa-rotate-left"></i> Reset</button>
                             <button type="submit" name="search" value="1" class="btn btn-primary">GO <i class="fa-solid fa-play"></i></button>
                         </div>
                     <?php else: ?>

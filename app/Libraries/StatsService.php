@@ -220,6 +220,8 @@ class StatsService
             ];
         };
 
+        $globalChampsByUid = [];
+
         // Ordina i mesi dal più recente al più vecchio per l'Albo d'Oro
         krsort($monthlyByYm);
 
@@ -293,6 +295,11 @@ class StatsService
                 'tie_note' => $tieNotes !== [] ? implode(' · ', $tieNotes) : null,
                 'podium'   => $podium,
             ];
+
+            foreach ($ranked as $entry) {
+                $uid = $entry['uid'];
+                $globalChampsByUid[$uid] = ($globalChampsByUid[$uid] ?? 0) + 1;
+            }
 
             // Aggiorna medaglie, #champ e record mensili se il mese rientra nel periodo richiesto
             if ($period === 'all' || $year === $period) {
@@ -416,10 +423,14 @@ class StatsService
                 ? round($ps['tries_sum'] / $ps['games'], 2)
                 : null;
             $ps['current_no_x_streak'] = $curNoXStreak[$uid] ?? 0;
+            $globalChamps          = $globalChampsByUid[$uid] ?? 0;
+            $ps['champs_all_time'] = $globalChamps;
+            $ps['is_veteran']      = $globalChamps >= self::VETERAN_MIN_CHAMPS;
 
             unset($ps['tries_sum']);
             $playersOut[] = $ps;
         }
+
 
         // Anni disponibili ordinati dal più recente al più vecchio
         $yearsSorted = array_keys($availableYears);

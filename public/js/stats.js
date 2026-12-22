@@ -1512,6 +1512,11 @@
     const totalMedals = raw.gold + raw.silver + raw.bronze;
     const podiumPct = raw.champs > 0 ? (totalMedals / raw.champs) * 100 : 0;
 
+    const champsAllTime = Number.isFinite(raw.champs_all_time) ? raw.champs_all_time : raw.champs;
+    const isVeteran = typeof raw.is_veteran === 'boolean'
+      ? raw.is_veteran
+      : champsAllTime >= VETERAN_MIN_CHAMPS;
+
     return {
       ...raw,
       total_medals: totalMedals,
@@ -1522,7 +1527,8 @@
       win_pct: games > 0 ? (wins / games) * 100 : 0,
       solo_win_pct: games > 0 ? (soloWins / games) * 100 : 0,
       miss_pct: games > 0 ? (misses / games) * 100 : 0,
-      is_veteran: raw.champs >= VETERAN_MIN_CHAMPS,
+      champs_all_time: champsAllTime,
+      is_veteran: isVeteran,
     };
   }
 
@@ -1587,9 +1593,11 @@
   }
 
   function computeExtremes(players, key, better = 'high') {
-    const pool = state.veteransOnlyHighlight
+    /*const pool = state.veteransOnlyHighlight
       ? players.filter((p) => p.is_veteran)
-      : players;
+      : players;*/
+
+    const pool = getVisiblePlayers(players);
 
     const vals = pool
       .map((p) => p[key])
@@ -1654,7 +1662,7 @@
       const rankClass = p.olympic_rank <= 3 ? `stats-rank-badge--${p.olympic_rank}` : '';
       const guestClass = !p.is_veteran ? 'is-guest' : '';
       const guestTag = !p.is_veteran
-        ? `<span class="stats-guest-tag" title="Fewer than ${VETERAN_MIN_CHAMPS} completed championships">&lt;${VETERAN_MIN_CHAMPS}</span>`
+        ? `<span class="stats-guest-tag" title="Fewer than ${VETERAN_MIN_CHAMPS} completed championship sall-time (${p.champs_all_time})">&lt;${VETERAN_MIN_CHAMPS}</span>`
         : '';
 
       return `
@@ -1826,7 +1834,7 @@
       const eligible = state.veteransOnlyHighlight ? p.is_veteran : true;
       const guestClass = !p.is_veteran ? 'is-guest' : '';
       const guestTag = !p.is_veteran
-        ? `<span class="stats-guest-tag" title="Fewer than ${VETERAN_MIN_CHAMPS} completed championships">&lt;${VETERAN_MIN_CHAMPS}</span>`
+        ? `<span class="stats-guest-tag" title="Fewer than ${VETERAN_MIN_CHAMPS} completed championships all-time (${p.champs_all_time})">&lt;${VETERAN_MIN_CHAMPS}</span>`
         : '';
 
       const cells = cols.map((c) => {

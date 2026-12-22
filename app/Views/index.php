@@ -371,7 +371,7 @@
                             </select>
                         </div>
 
-                        <label class="stats-toggle" title="Shows only players with at least 5 completed championships">
+                        <label class="stats-toggle" title="Shows only players with at least 5 completed championships all-time">
                             <input type="checkbox" data-stats-veterans-only checked>
                             <span>Veterans only (≥5)</span>
                         </label>

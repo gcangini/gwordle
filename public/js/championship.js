@@ -3,16 +3,56 @@
  */
 
 const championshipState = {
-    loadedYm: null
+    loadedYm: null,
+    skipAutoInit: false
 };
 
 /**
  * Chiamata dal router quando si apre la vista 'ranking'
  */
 function initChampionshipView() {
+    if (championshipState.skipAutoInit) return;
     const defaultYm = window.GWORDLE_CONFIG?.initialMonth;
     if (!championshipState.loadedYm && defaultYm) {
         loadChampionshipData(defaultYm);
+    }
+}
+
+/**
+ * Apre la vista Ranking direttamente su un mese specifico (es. click da Hall of Champions)
+ * evitando la doppia fetch sul mese di default.
+ * @param {string} ym - formato 'YYYY-MM'
+ */
+function openChampionshipMonth(ym) {
+    if (!ym) return;
+
+    // Se quel mese è già caricato a schermo, basta passare alla vista ranking
+    if (championshipState.loadedYm === ym) {
+        if (typeof router === 'function') router('ranking');
+        return;
+    }
+
+    // Disattiva temporaneamente l'auto-caricamento del mese di default durante il cambio vista
+    championshipState.skipAutoInit = true;
+    try {
+        if (typeof router === 'function') router('ranking');
+    } finally {
+        championshipState.skipAutoInit = false;
+    }
+
+    if (typeof hideSolutionTooltip === 'function') hideSolutionTooltip();
+
+    // Cerca il mese nel picker per aggiornare etichetta, stato attivo e lanciare la fetch
+    const targetBtn = Array.from(document.querySelectorAll('#month-scroll-list .month-option'))
+        .find(el => el.dataset.ym === ym);
+
+    if (targetBtn) {
+        selectMonth(targetBtn);
+    } else {
+        // Fallback se il mese non fosse presente nella lista del picker
+        const labelEl = document.getElementById('current-month-label');
+        if (labelEl) labelEl.textContent = ym;
+        loadChampionshipData(ym);
     }
 }
 

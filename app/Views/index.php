@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="<?= base_url('css/game.css') ?>">
     <?php if (isset($login)): ?>
         <link rel="stylesheet" href="<?= base_url('css/championship.css') ?>">
+        <link rel="stylesheet" href="<?= base_url('css/stats.css') ?>">
     <?php endif; ?>
     <link rel="manifest" href="<?= base_url('gwordle.webmanifest') ?>">
     <link rel="icon" type="image/png" href="<?= base_url('img/favicon-96x96.png') ?>" sizes="96x96" />
@@ -165,6 +166,37 @@
         </section>
         <!-- /BOT PAGE -->
 
+        <!-- WORDS LIST PAGE -->
+        <section id="view-lists" class="hidden-view">
+            <div class="card">
+                <h2>Words List (<span id="word-num"></span>)</h2>
+                <div class="word-tags">
+                    <span class="official"><input type="checkbox" id="check-official" checked onchange="printWords();"> List</span>
+                    <span class="ext"><input type="checkbox" id="check-ext" onchange="printWords();"> Ext</span>
+                    <span class="wordle"><input type="checkbox" id="check-wordle" onchange="printWords();"> Past*</span>
+                </div>
+                <br>
+                <div class="search-box">
+                    <form action="#" onsubmit="event.preventDefault(); printWords(); return false;">
+                        <input type="text" id="pattern" name="pattern" placeholder="RegExp...">
+                        <button type="submit" class="btn btn-primary">SEARCH <i class="fa-solid fa-play"></i></button>
+                    </form>
+                    <span style="text-align:right;font-style: italic; font-size: 0.9rem;">(*) courtesy of <a href="https://www.fiveforks.com/wordle" target="_blank">Five Forks</a></span>
+                </div>
+            </div>
+            <div class="card">
+                <div class="list-container" id="word-list"></div>
+            </div>
+
+            <template id="word-template">
+                <div class="list-item">
+                    <span class="word"></span>
+                    <span class="meta"></span>
+                </div>
+            </template>
+        </section>
+        <!-- /WORDS LIST PAGE -->
+
         <!-- HELPER PAGE -->
         <section id="view-helper" class="hidden-view">
             <form action="<?= base_url('helper') ?>" method="POST" id="helper-form">
@@ -255,37 +287,6 @@
         </section>
         <!-- /HELPER PAGE -->
 
-        <!-- WORDS LIST PAGE -->
-        <section id="view-lists" class="hidden-view">
-            <div class="card">
-                <h2>Words List (<span id="word-num"></span>)</h2>
-                <div class="word-tags">
-                    <span class="official"><input type="checkbox" id="check-official" checked onchange="printWords();"> List</span>
-                    <span class="ext"><input type="checkbox" id="check-ext" onchange="printWords();"> Ext</span>
-                    <span class="wordle"><input type="checkbox" id="check-wordle" onchange="printWords();"> Past*</span>
-                </div>
-                <br>
-                <div class="search-box">
-                    <form action="#" onsubmit="event.preventDefault(); printWords(); return false;">
-                        <input type="text" id="pattern" name="pattern" placeholder="RegExp...">
-                        <button type="submit" class="btn btn-primary">SEARCH <i class="fa-solid fa-play"></i></button>
-                    </form>
-                    <span style="text-align:right;font-style: italic; font-size: 0.9rem;">(*) courtesy of <a href="https://www.fiveforks.com/wordle" target="_blank">Five Forks</a></span>
-                </div>
-            </div>
-            <div class="card">
-                <div class="list-container" id="word-list"></div>
-            </div>
-
-            <template id="word-template">
-                <div class="list-item">
-                    <span class="word"></span>
-                    <span class="meta"></span>
-                </div>
-            </template>
-        </section>
-        <!-- /WORDS LIST PAGE -->
-
         <?php if (isset($login)): ?>
             <!-- RANKING PAGE -->
             <section id="view-ranking" class="hidden-view">
@@ -337,11 +338,176 @@
             <!-- /RANKING PAGE -->
 
             <!-- STATS PAGE -->
-            <section id="view-stats" class="hidden-view">
-                <div class="card">
-                    <h2><i class="fa-solid fa-chart-simple"></i> Statistics</h2>
-                    <div class="list-container" id="stats-container">Coming soon...</div>
-                </div>
+            <section id="view-stats" class="stats-view hidden-view" aria-labelledby="stats-page-title">
+                <!-- Header & Filters -->
+                <header class="stats-header">
+                    <div class="stats-title-group">
+                        <h2 id="stats-page-title" class="stats-title">
+                            <i class="fa-solid fa-chart-simple" aria-hidden="true"></i> Statistics &amp; Medal Table
+                        </h2>
+                        <!--
+                        <div class="stats-meta-row">
+                            <span class="stats-chip stats-chip--info" data-stats-period-label>All time</span>
+                            <span class="stats-chip" data-stats-excluded-chip>
+                                Medal table excludes current month
+                            </span>
+                            <span class="stats-chip stats-chip--warn" data-stats-mock-chip title="All-time totals are real; single seasons, No-X streaks and Hall of Champions are mock data until backend is connected">
+                                UI Prototype (partial mock data)
+                            </span>
+                        </div>
+        -->
+                    </div>
+
+                    <div class="stats-controls">
+                        <div class="stats-control-field">
+                            <label for="stats-period-select">Period</label>
+                            <select id="stats-period-select" class="stats-select" data-stats-period>
+                                <option value="all">All time</option>
+                                <option value="2026">2026</option>
+                                <option value="2025">2025</option>
+                                <option value="2024">2024</option>
+                                <option value="2023">2023</option>
+                                <option value="2022">2022</option>
+                            </select>
+                        </div>
+
+                        <label class="stats-toggle" title="Shows only players with at least 5 completed championships">
+                            <input type="checkbox" data-stats-veterans-only checked>
+                            <span>Veterans only (≥5)</span>
+                        </label>
+                    </div>
+                </header>
+
+                <!-- Block 1: Olympic Medal Table -->
+                <article class="stats-card" aria-labelledby="stats-medals-title">
+                    <div class="stats-card-header">
+                        <div>
+                            <h3 id="stats-medals-title" class="stats-card-title">
+                                <i class="fa-solid fa-medal" aria-hidden="true"></i> Olympic Medal Table
+                            </h3>
+                            <!--
+                            <p class="stats-card-subtitle">
+                                Olympic ranking (Gold → Silver → Bronze) · Ties follow 1-1-3 rule (2 golds, silver skipped)
+                            </p>
+        -->
+                        </div>
+                    </div>
+
+                    <div class="stats-table-wrap">
+                        <table class="stats-table stats-medals-table">
+                            <thead>
+                                <tr>
+                                    <th class="col-sticky">
+                                        <button type="button" class="stats-th-btn is-active" data-medal-sort="olympic" title="Olympic ranking (Gold → Silver → Bronze)">
+                                            <span>Player</span>
+                                            <span class="stats-sort-arrow">↓</span>
+                                        </button>
+                                    </th>
+                                    <th title="Completed monthly championships played">
+                                        <button type="button" class="stats-th-btn" data-medal-sort="champs">
+                                            <span>#champ</span>
+                                            <span class="stats-sort-arrow">↕</span>
+                                        </button>
+                                    </th>
+                                    <th title="Gold medals (1st place)">
+                                        <button type="button" class="stats-th-btn" data-medal-sort="gold">
+                                            <span class="medal-dot medal-dot--gold">1</span>
+                                            <span class="stats-sort-arrow">↕</span>
+                                        </button>
+                                    </th>
+                                    <th title="Silver medals (2nd place)">
+                                        <button type="button" class="stats-th-btn" data-medal-sort="silver">
+                                            <span class="medal-dot medal-dot--silver">2</span>
+                                            <span class="stats-sort-arrow">↕</span>
+                                        </button>
+                                    </th>
+                                    <th title="Bronze medals (3rd place)">
+                                        <button type="button" class="stats-th-btn" data-medal-sort="bronze">
+                                            <span class="medal-dot medal-dot--bronze">3</span>
+                                            <span class="stats-sort-arrow">↕</span>
+                                        </button>
+                                    </th>
+                                    <th title="Total podiums">
+                                        <button type="button" class="stats-th-btn" data-medal-sort="total_medals">
+                                            <span>Tot</span>
+                                            <span class="stats-sort-arrow">↕</span>
+                                        </button>
+                                    </th>
+                                    <th title="Percentage of completed championships finished on the podium">
+                                        <button type="button" class="stats-th-btn" data-medal-sort="podium_pct">
+                                            <span>% Podium</span>
+                                            <span class="stats-sort-arrow">↕</span>
+                                        </button>
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody data-stats-medals-body></tbody>
+                        </table>
+                    </div>
+                </article>
+
+                <!-- Block 2: Hall of Fame & Records -->
+                <h3 class="stats-section-heading">
+                    <i class="fa-solid fa-trophy" aria-hidden="true"></i>
+                    <span>Hall of Fame &amp; Records</span>
+                </h3>
+                <div class="stats-hof-grid" data-stats-hof-grid></div>
+
+                <!-- Block 3: Historical Statistics (2 tabs) -->
+                <article class="stats-card" aria-labelledby="stats-history-title">
+                    <div class="stats-card-header">
+                        <div>
+                            <h3 id="stats-history-title" class="stats-card-title">
+                                <i class="fa-solid fa-table-list" aria-hidden="true"></i> Historical Statistics
+                            </h3>
+                            <p class="stats-card-subtitle">
+                                <span class="stats-legend-best">Green</span> = best in column, <span class="stats-legend-worst">Red</span> = worst · Click headers to sort
+                            </p>
+                        </div>
+
+                        <div class="stats-tabs" role="tablist" aria-label="Statistics categories">
+                            <button type="button" role="tab" class="stats-tab is-active" data-stats-tab="general" aria-selected="true">Overview &amp; Points</button>
+                            <button type="button" role="tab" class="stats-tab" data-stats-tab="records" aria-selected="false">Records &amp; Streaks</button>
+                        </div>
+                    </div>
+
+                    <div class="stats-table-wrap">
+                        <table class="stats-table">
+                            <thead data-stats-table-head></thead>
+                            <tbody data-stats-table-body></tbody>
+                        </table>
+                    </div>
+                </article>
+
+                <!-- Block 4: Hall of Champions (filtered by year, max 12 months) -->
+                <article class="stats-card" aria-labelledby="stats-albo-title">
+                    <div class="stats-card-header">
+                        <div>
+                            <h3 id="stats-albo-title" class="stats-card-title">
+                                <i class="fa-solid fa-calendar-days" aria-hidden="true"></i> Hall of Champions
+                            </h3>
+                            <p class="stats-card-subtitle" data-stats-albo-subtitle>
+                                Up to 12 months per year · Click a month to open its ranking
+                            </p>
+                        </div>
+
+                        <div class="stats-control-field">
+                            <label for="stats-albo-year-select">Year</label>
+                            <select id="stats-albo-year-select" class="stats-select" data-stats-albo-year>
+                                <option value="2026">2026</option>
+                                <option value="2025">2025</option>
+                                <option value="2024">2024</option>
+                                <option value="2023">2023</option>
+                                <option value="2022">2022</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="stats-albo-grid" data-stats-albo-grid></div>
+                    <div class="stats-note-footer">
+                        Daily scoring: +3 single winner · +2 tied winner · +1 played · −1 not solved (X counts as 8 in average).
+                    </div>
+                </article>
             </section>
             <!-- /STATS PAGE -->
         <?php endif; ?>
@@ -441,6 +607,7 @@
     <script src="<?= base_url('js/game.js') ?>"></script>
     <?php if (isset($login)): ?>
         <script src="<?= base_url('js/championship.js') ?>"></script>
+        <script src="<?= base_url('js/stats.js') ?>"></script>
     <?php endif; ?>
 
     <!-- 3. Entry point (sempre per ultimo) -->

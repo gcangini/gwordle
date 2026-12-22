@@ -50,6 +50,11 @@ function router(viewName, updateUrl = true) {
         initChampionshipView();
     }
 
+    // Carica automaticamente i dati delle statistiche la prima volta che si apre la sezione Stats
+    if (viewName === 'stats' && typeof initStatsView === 'function') {
+        initStatsView();
+    }
+
     // replaceState aggiorna l'URL senza aggiungere ogni cambio scheda alla cronologia
     if (updateUrl) {
         const newHash = '#' + resolvedView;

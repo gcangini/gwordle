@@ -292,7 +292,7 @@
             <section id="view-ranking" class="hidden-view">
                 <p id="championshipNote" class="championship-note" hidden></p>
 
-                <!-- PODIO CAMPIONATO (popolato dinamicamente via JS) -->
+                <!-- PODIO CAMPIONATO (popolato dinamicamente via JS con loadChampionshipData in championship.js) -->
                 <div id="podium-container"
                     class="podium-wrapper<?= ($month === $currentMonth) ? ' is-provisional' : '' ?>"
                     aria-label="<?= ($month === $currentMonth) ? 'Provisional podium (month in progress)' : 'Podium' ?>"></div>
@@ -326,6 +326,7 @@
                         </button>
                     </div>
 
+                    <!-- PARTITE DEL MESE (popolato dinamicamente via JS con loadChampionshipData in championship.js) -->
                     <div class="schema-wrapper">
                         <table class="schema-grid" id="schema-table">
                             <thead id="schema-thead"></thead>

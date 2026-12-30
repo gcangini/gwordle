@@ -275,7 +275,7 @@ function renderScoreboard(players, rows) {
             return `<td${cls ? ` class="${cls}"` : ''}>${escapeHtml(label)}</td>`;
         }).join('');
 
-        const word = row.solution_word ? String(row.solution_word).trim().toUpperCase() : '';
+        const word = row.word ? String(row.word).trim().toUpperCase() : '';
         const dataAttrs = word
             ? `data-solution="${escapeHtml(word)}" data-wordle-num="${escapeHtml(gameNum)}" role="button" tabindex="0"`
             : '';

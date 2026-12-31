@@ -158,7 +158,7 @@ async function loadChampionshipData(ym) {
             }
         }
 
-        updateCurrentMonthButton(ym);
+        updateCurrentMonthButton(ym, data.players || [], data.rows || []);
         renderPodium(data.standings || []);
         renderScoreboard(data.players || [], data.rows || []);
     } catch (err) {
@@ -587,8 +587,35 @@ function getCurrentYm() {
     return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
 }
 
-function updateCurrentMonthButton(activeYm) {
+function isMonthCompleted(ym, players = [], rows = []) {
+    if (!ym || !Array.isArray(players) || players.length === 0 || !Array.isArray(rows) || rows.length === 0) {
+        return false;
+    }
+
+    const [yearStr, monthStr] = ym.split('-');
+    const year = Number(yearStr);
+    const month = Number(monthStr);
+    if (!year || !month) return false;
+
+    // Ultimo giorno di calendario del mese (gestisce 28/29/30/31 e bisestili)
+    const lastDayNum = new Date(year, month, 0).getDate();
+    const lastDateStr = `${yearStr}-${monthStr.padStart(2, '0')}-${String(lastDayNum).padStart(2, '0')}`;
+
+    const lastDayRow = rows.find(r => (r.date || '').slice(0, 10) === lastDateStr);
+    if (!lastDayRow || !lastDayRow.scores) {
+        return false;
+    }
+
+    // Mese consolidato quando tutti i giocatori del campionato hanno uno score nell'ultimo giorno
+    return players.every(p => {
+        const cell = lastDayRow.scores[p.id];
+        return Boolean(cell && cell.status && cell.status !== 'not_played');
+    });
+}
+
+function updateCurrentMonthButton(activeYm, players = [], rows = []) {
     const isCurrent = Boolean(activeYm && activeYm === getCurrentYm());
+    const isProvisional = isCurrent && !isMonthCompleted(activeYm, players, rows);
 
     const btn = document.getElementById('btn-current-month');
     if (btn) {
@@ -597,10 +624,10 @@ function updateCurrentMonthButton(activeYm) {
 
     const podium = document.getElementById('podium-container');
     if (podium) {
-        podium.classList.toggle('is-provisional', isCurrent);
+        podium.classList.toggle('is-provisional', isProvisional);
         podium.setAttribute(
             'aria-label',
-            isCurrent ? 'Provisional podium (month in progress)' : 'Podium'
+            isProvisional ? 'Provisional podium (month in progress)' : 'Podium'
         );
     }
 }

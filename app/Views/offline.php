@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -8,20 +9,21 @@
     <script defer src="<?= base_url('fa/fontawesome.js') ?>"></script>
     <script defer src="<?= base_url('fa/solid.js') ?>"></script>
     <link rel="stylesheet" href="<?= base_url('style.css') ?>">
-    <link rel="manifest" href="<?= base_url('gwordle.webmanifest') ?>"> 
+    <link rel="manifest" href="<?= base_url('gwordle.webmanifest') ?>">
     <link rel="icon" type="image/png" href="<?= base_url('img/favicon-96x96.png') ?>" sizes="96x96" />
     <link rel="icon" type="image/svg+xml" href="<?= base_url('img/favicon.svg') ?>" />
     <link rel="shortcut icon" href="<?= base_url('img/favicon.ico') ?>" />
     <link rel="apple-touch-icon" sizes="180x180" href="<?= base_url('img/apple-touch-icon.png') ?>" />
     <meta name="apple-mobile-web-app-title" content="gWordle" />
 </head>
+
 <body>
 
     <!-- HEADER -->
     <header class="app-header">
         <div class="header-left">
         </div>
-        
+
         <div class="header-center">
             <h1><img src="<?= base_url('img/favicon.svg') ?>" class="logo"> gWordle (offline)</h1>
         </div>
@@ -37,12 +39,12 @@
         <!-- WORDS LIST PAGE -->
         <section id="view-lists" class="active-view">
             <div class="card">
-               It seems that you're <i>OFFLINE</i> but you can still browse words list<br><br>
+                It seems that you're <i>OFFLINE</i> but you can still browse words list<br><br>
                 Select words:
                 <div class="word-tags">
                     <span class="official"><input type="checkbox" id="check-official" checked onchange="printWords();"> Official</span>
                     <span class="ext"><input type="checkbox" id="check-ext" onchange="printWords();"> Extended</span>
-                    <span class="wordle"><input type="checkbox" id="check-wordle" onchange="printWords();"> Past used*</span> 
+                    <span class="wordle"><input type="checkbox" id="check-wordle" onchange="printWords();"> Past used*</span>
                 </div>
                 <div class="search-box">
                     <form action="#">
@@ -77,9 +79,9 @@
     <script src="<?= base_url('app.js') ?>"></script>
 
     <script>
-        const words = <?php echo json_encode($words); ?>;
+        const words = <?php echo json_encode(cache('words')); ?>;
         //console.table(words); //DEBUG
-        
+
         function search() {
             let p_el = document.getElementById('pattern')
             if (p_el) {
@@ -110,7 +112,7 @@
 
             // empty the list (useful for updates)
             wl.innerHTML = '';
-            
+
             const fragment = document.createDocumentFragment();
 
             let count = 0;
@@ -118,7 +120,7 @@
             let arr = search();
             arr.forEach(item => {
                 const clone = template.content.cloneNode(true);
-    
+
                 // select word and meta tags
                 const word = clone.querySelector('.word');
                 const meta = clone.querySelector('.meta');
@@ -128,7 +130,7 @@
                 if (item.wordle) { // past used
                     if (c_wordle) {
                         word.classList.add('wordle');
-                        meta.textContent = "#"+item.wordle+" • "+item.day;
+                        meta.textContent = "#" + item.wordle + " • " + item.day;
                         add = true;
                     }
                 } else if (item.ext == 1) { // extended
@@ -161,4 +163,5 @@
     </script>
 
 </body>
+
 </html>

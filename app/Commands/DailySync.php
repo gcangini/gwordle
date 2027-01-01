@@ -10,7 +10,7 @@ class DailySync extends BaseCommand
 {
     protected $group       = 'gWordle';
     protected $name        = 'gwordle:daily-sync';
-    protected $description = 'Crea il campionato mensile se mancante e sincronizza le nuove parole Wordle.';
+    protected $description = 'Create the monthly championship if missing, and sync the new Wordle words.';
 
     public function run(array $params)
     {
@@ -30,10 +30,10 @@ class DailySync extends BaseCommand
                 ), 'green');
             }
 
-            CLI::write('Parole aggiornate: ' . $result['words_updated'], 'green');
+            CLI::write('Updated words: ' . $result['words_updated'], 'green');
         } catch (\Throwable $e) {
             log_message('error', 'gwordle:daily-sync failed: {msg}', ['msg' => $e->getMessage()]);
-            CLI::error('Errore: ' . $e->getMessage());
+            CLI::error('Error: ' . $e->getMessage());
             return EXIT_ERROR;
         }
 

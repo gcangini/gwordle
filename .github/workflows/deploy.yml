@@ -21,8 +21,8 @@ jobs:
           REMOTE_HOST: ${{ secrets.SERVER_IP }}
           REMOTE_USER: ${{ secrets.SERVER_USER }}
           SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
-          ARGS: "-rlgoDzvc -i --exclude=.git" # do not "delete"
-          # ARGS: "-rlgoDzvc -i --delete" # Sincronizza i file e cancella quelli eliminati
+          #ARGS: "-rlgoDzvc -i --exclude=.git" # do not "delete"
+          ARGS: "-rlgoDzvc -i --delete" # Sincronizza i file e cancella quelli eliminati
           TARGET: ${{ env.TARGET_DIR }} # La cartella del tuo sito sul Droplet
           EXCLUDE: "/.github/, /.git/, .env" # Cartelle e files da non caricare
 

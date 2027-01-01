@@ -310,14 +310,14 @@
   const COLUMNS = {
     general: [
       { key: 'games', label: '#games', tip: 'Games played', better: 'high', fmt: (p) => fmtNum(p.games) },
-      { key: 'pts_total', label: 'Pts', tip: 'Total points (+3/+2/+1/−1)', better: 'high', fmt: (p) => fmtNum(p.pts_total) },
-      { key: 'pts_per_game', label: 'Pts/G', tip: 'Average points per game', better: 'high', fmt: (p) => fmtNum(p.pts_per_game, 2) },
+      //{ key: 'pts_total', label: 'Pts', tip: 'Total points (+3/+2/+1/−1)', better: 'high', fmt: (p) => fmtNum(p.pts_total) },
+      //{ key: 'pts_per_game', label: 'Pts/G', tip: 'Average points per game', better: 'high', fmt: (p) => fmtNum(p.pts_per_game, 2) },
       { key: 'avg_all', label: 'Avg', tip: 'Historical average tries (X = 8)', better: 'low', fmt: (p) => fmtNum(p.avg_all, 2) },
-      { key: 'wins', label: '#win', tip: 'Total daily wins', better: 'high', fmt: (p) => fmtNum(p.wins) },
+      //{ key: 'wins', label: '#win', tip: 'Total daily wins', better: 'high', fmt: (p) => fmtNum(p.wins) },
       { key: 'win_pct', label: '%win', tip: 'Daily win percentage', better: 'high', fmt: (p) => fmtPct(p.win_pct) },
-      { key: 'solo_wins', label: '#win+', tip: 'Single-winner days', better: 'high', fmt: (p) => fmtNum(p.solo_wins) },
+      //{ key: 'solo_wins', label: '#win+', tip: 'Single-winner days', better: 'high', fmt: (p) => fmtNum(p.solo_wins) },
       { key: 'solo_win_pct', label: '%win+', tip: 'Solo win percentage', better: 'high', fmt: (p) => fmtPct(p.solo_win_pct) },
-      { key: 'misses', label: '#miss', tip: 'Not solved (X)', better: 'low', fmt: (p) => fmtNum(p.misses) },
+      //{ key: 'misses', label: '#miss', tip: 'Not solved (X)', better: 'low', fmt: (p) => fmtNum(p.misses) },
       { key: 'miss_pct', label: '%miss', tip: 'Miss percentage', better: 'low', fmt: (p) => fmtPct(p.miss_pct) },
     ],
     records: [

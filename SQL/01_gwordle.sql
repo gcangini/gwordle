@@ -8,20 +8,69 @@ START TRANSACTION;
 --
 -- Create database `gwordle`
 --
-DROP DATABASE IF EXISTS `gwordle`;
-CREATE DATABASE `gwordle`;
-USE `gwordle`;
+DROP DATABASE IF EXISTS gwordle;
+CREATE DATABASE gwordle;
+USE gwordle;
 
 --
 -- Create `words` table
 --
-CREATE TABLE `words` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `word` CHAR(5) NOT NULL,
-  `wordle` CHAR(5) DEFAULT NULL,
-  `day` DATE DEFAULT NULL,
-  `ext` BOOLEAN DEFAULT 0,
-  PRIMARY KEY (`id`)
+CREATE TABLE words (
+  id     INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  word   CHAR(5) NOT NULL,
+  wordle CHAR(5) DEFAULT NULL,
+  day    DATE DEFAULT NULL,
+  ext    BOOLEAN DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+
+--
+-- Create `user` table
+--
+CREATE TABLE user (
+  id         INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  oauth_id   VARCHAR(50) DEFAULT NULL,
+  nick       VARCHAR(50) NOT NULL,
+  name       VARCHAR(100) NOT NULL,
+  email      VARCHAR(100) NOT NULL,
+  img        VARCHAR(500) DEFAULT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_email (email)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Create `ranking` system
+--
+CREATE TABLE championship (
+    id       INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    ym       CHAR(7) NOT NULL,         -- es. 2023-11
+    start_id INT UNSIGNED NOT NULL,    -- id della prima partita del mese
+    end_id   INT UNSIGNED NOT NULL,    -- id dell'ultima partita del mese
+    note     TEXT NULL DEFAULT NULL,   -- note aggiuntive sul campionato
+    UNIQUE KEY uq_ym (ym)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE games (
+    id   INT UNSIGNED NOT NULL PRIMARY KEY, -- wordle IDs 
+    day  DATE NOT NULL,
+    word CHAR(5) NULL DEFAULT NULL,   -- per salvare la parola del giorno
+    UNIQUE KEY uq_day  (day)
+) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+
+CREATE TABLE scores (
+    id         INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    game_id    INT UNSIGNED NOT NULL,
+    user_id    INT UNSIGNED NOT NULL,
+    tries      TINYINT UNSIGNED NULL,   -- 1..6 = risolto in N tentativi | NULL = 'X' (not solved)
+
+    UNIQUE KEY uq_game_user (game_id, user_id),
+    INDEX idx_user_game (user_id, game_id),
+
+    CONSTRAINT fk_scores_game FOREIGN KEY (game_id)
+        REFERENCES games (id) ON DELETE CASCADE,
+    CONSTRAINT fk_scores_user FOREIGN KEY (user_id)
+        REFERENCES user (id) ON DELETE RESTRICT,
+    CONSTRAINT chk_tries CHECK (tries IS NULL OR tries BETWEEN 1 AND 6)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 
 --

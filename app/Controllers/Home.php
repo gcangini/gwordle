@@ -2,17 +2,15 @@
 
 namespace App\Controllers;
 
-use App\Models\WordsModel;
-
 class Home extends BaseController
 {
-    public function getIndex($view = 'game') {
-        $words_model = model('WordsModel');
-        $data['words'] = $words_model->orderBy('word ASC')->findAll();
+    public function getIndex($view = 'game')
+    {
         if ($view == 'offline') {
-            return view('offline',$data);
+            return view('offline');
         }
-        $data['view'] = $view;
-        return view('index',$data);
+        $this->data['view'] = $view;
+
+        return view('index', $this->data);
     }
 }
